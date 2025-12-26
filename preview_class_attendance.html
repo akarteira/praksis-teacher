@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>praKsis | 8º Ano B</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --bg-body: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --text-main: #0F172A;
+            --text-secondary: #64748B;
+            --border-color: #E2E8F0;
+            --header-bg: #FFFFFF;
+        }
+
+        body.dark {
+            --bg-body: #0F172A;
+            --bg-card: #1E293B;
+            --text-main: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --border-color: #334155;
+            --header-bg: #1E293B;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .praksis-gradient-bg {
+            background: linear-gradient(135deg, #7928CA 0%, #FF5921 100%);
+        }
+
+        /* NEW LOGO COMPONENT */
+        .praksis-logo-icon {
+            width: 32px;
+            height: 20px;
+            background: linear-gradient(135deg, #7928CA 0%, #FF5921 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transform: rotate(-15deg);
+        }
+
+        .praksis-logo-square {
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 1px;
+        }
+
+        .avatar-sprite {
+            background-image: url('assets/avatars.png');
+            background-size: 300% 200%;
+            background-repeat: no-repeat;
+        }
+
+        .animate-scale-in {
+            animation: scaleIn 0.2s ease-out forwards;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Module Card Styles */
+        .module-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+        }
+
+        .module-card:hover {
+            border-color: #94A3B8;
+        }
+
+        .module-active {
+            border-color: #7928CA;
+            box-shadow: 0 4px 6px -1px rgba(121, 40, 202, 0.1);
+            background-color: var(--bg-body);
+        }
+
+        .module-active h3 {
+            color: #7928CA;
+        }
+
+        /* Translatable elements accessibility */
+        [data-i18n] {
+            transition: opacity 0.2s ease;
+        }
+    </style>
+</head>
+
+<body class="flex flex-col h-screen overflow-hidden">
+
+    <!-- HEADER w/ HOME -->
+    <header
+        class="h-16 bg-[var(--header-bg)] border-b border-[var(--border-color)] flex items-center justify-between px-8 z-30 flex-shrink-0">
+        <div class="flex items-center gap-6">
+            <button onclick="window.location.href='preview_professor_desktop.html'"
+                class="flex items-center gap-2 hover:opacity-80 transition-opacity">
+                <div class="praksis-logo-icon">
+                    <div class="praksis-logo-square"></div>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-[var(--text-main)]">pra<span
+                        style="color: #7928CA">K</span>sis</span>
+            </button>
+            <div class="h-6 w-px bg-[var(--border-color)]"></div>
+            <div>
+                <h1 class="text-sm font-bold text-[var(--text-main)]" data-i18n="class_8b">8º Ano B</h1>
+                <p class="text-xs text-[var(--text-secondary)] font-medium"><span
+                        data-i18n="subject_math">Matemática</span> • 29 <span data-i18n="label_students">Alunos</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-6">
+            <!-- THEME TOGGLE -->
+            <button onclick="toggleTheme()"
+                class="p-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[#7928CA] transition-all">
+                <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+
+            <!-- LANGUAGE TOGGLE -->
+            <div class="flex border border-[var(--border-color)] rounded-xl overflow-hidden">
+                <button onclick="setLanguage('pt')" id="lang-pt"
+                    class="px-3 py-1.5 text-[10px] font-bold bg-[#7928CA] text-white">PT</button>
+                <button onclick="setLanguage('en')" id="lang-en"
+                    class="px-3 py-1.5 text-[10px] font-bold bg-[var(--bg-card)] text-[var(--text-secondary)]">EN</button>
+            </div>
+
+            <div class="h-6 w-px bg-[var(--border-color)]"></div>
+            <div class="flex gap-3">
+                <!-- Registros Gerais Button Removed -->
+                <button onclick="alert('Salvando dados...')"
+                    class="px-5 py-2 bg-slate-900 dark:bg-[#7928CA] text-white text-xs font-bold rounded-lg shadow-lg hover:bg-black transition-transform active:scale-95 flex items-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4"></i> <span data-i18n="save_changes">Salvar Alterações</span>
+                </button>
+            </div>
+    </header>
+
+    <!-- MODULE NAVIGATION (The 4 Cards) -->
+    <nav class="px-8 pt-8 pb-4 flex-shrink-0">
+        <div class="grid grid-cols-4 gap-6">
+            <!-- 1. DIARIO -->
+            <div onclick="switchModule('diario')" id="mod-diario"
+                class="module-card module-active relative overflow-hidden group">
+                <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20"><i data-lucide="book"
+                        class="w-12 h-12"></i></div>
+                <h3 class="font-bold text-lg mb-1" data-i18n="mod_diary">Diário de Classe</h3>
+                <p class="text-xs text-[var(--text-secondary)]" data-i18n="mod_diary_desc">Chamada & Observações</p>
+            </div>
+            <!-- 2. SEMANAL -->
+            <div onclick="switchModule('semanal')" id="mod-semanal" class="module-card group relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20"><i data-lucide="calendar"
+                        class="w-12 h-12"></i></div>
+                <h3 class="font-bold text-lg mb-1 text-[var(--text-main)]" data-i18n="mod_weekly">Semanal</h3>
+                <p class="text-xs text-[var(--text-secondary)]" data-i18n="mod_weekly_desc">Planejamento Semanal
+                </p>
+            </div>
+            <!-- 3. TRIMESTRAL -->
+            <div onclick="switchModule('trimestral')" id="mod-trimestral"
+                class="module-card group relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20"><i data-lucide="map"
+                        class="w-12 h-12"></i></div>
+                <h3 class="font-bold text-lg mb-1 text-[var(--text-main)]" data-i18n="mod_quarterly">Trimestral</h3>
+                <p class="text-xs text-[var(--text-secondary)]" data-i18n="mod_quarterly_desc">Planejamento Trimestral
+                </p>
+            </div>
+            <!-- 4. AVALIACOES -->
+            <div onclick="switchModule('avaliacoes')" id="mod-avaliacoes"
+                class="module-card group relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20"><i data-lucide="award"
+                        class="w-12 h-12"></i></div>
+                <h3 class="font-bold text-lg mb-1 text-[var(--text-main)]" data-i18n="mod_assessment">Avaliações</h3>
+                <p class="text-xs text-[var(--text-secondary)]" data-i18n="mod_assessment_desc">Notas & Evidências</p>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 px-8 pb-8 overflow-y-auto">
+
+        <div id="view-diario" class="animate-scale-in space-y-4">
+
+            <!-- NEW: INLINE GENERAL OBS (Above Student List) -->
+            <div
+                class="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-sm p-5 relative overflow-hidden group">
+                <div
+                    class="absolute top-0 left-0 w-1 h-full bg-[var(--border-color)] group-hover:bg-violet-500 transition-colors">
+                </div>
+                <div class="flex justify-between items-start mb-2">
+                    <h3 class="font-bold text-[var(--text-main)] flex items-center gap-2 text-sm"><i
+                            data-lucide="clipboard-list"
+                            class="w-4 h-4 text-[var(--text-secondary)] group-hover:text-violet-600 transition-colors"></i>
+                        <span data-i18n="general_occurrences">Ocorrências Gerais da Turma</span>
+                    </h3>
+                    <span class="text-[10px] font-bold text-[var(--text-secondary)] uppercase"
+                        data-i18n="visible_coord">Visível para Coordenação</span>
+                </div>
+                <!-- Inline Textarea for speed -->
+                <textarea id="general-obs-input" onblur="saveGeneralObsInline()"
+                    class="w-full text-sm p-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl resize-none focus:outline-none focus:border-violet-500 focus:bg-[var(--bg-card)] transition-all placeholder:text-[var(--text-secondary)]"
+                    rows="2" data-i18n-placeholder="placeholder_general_obs"
+                    placeholder="Digite aqui ocorrências gerais..."></textarea>
+
+                <!-- Feedback Toast (Hidden by default) -->
+                <div id="general-obs-saved"
+                    class="hidden absolute top-5 right-5 text-green-600 text-xs font-bold flex items-center gap-1"><i
+                        data-lucide="check" class="w-3 h-3"></i> <span data-i18n="saved">Salvo</span></div>
+            </div>
+
+            <!-- Student List Container -->
+            <div class="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl shadow-sm overflow-hidden">
+                <div class="flex items-center px-6 py-4 border-b border-[var(--border-color)] bg-[var(--bg-body)]/50">
+                    <div class="w-12"></div> <!-- Avatar -->
+                    <div class="flex-1 text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider"
+                        data-i18n="header_student">Aluno</div>
+                    <div class="w-32 text-center text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider"
+                        data-i18n="header_frequency">Frequência
+                    </div>
+                    <div class="w-32 text-center text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider"
+                        data-i18n="header_observations">Observações
+                    </div>
+                </div>
+                <div id="students-container" class="divide-y divide-slate-50">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Placeholders for other views -->
+        <!-- === VIEW: SEMANAL === -->
+        <!-- === VIEW: SEMANAL (Bi-Directional AI) === -->
+        <div id="view-semanal" class="hidden animate-scale-in">
+            <div class="bg-[var(--bg-card)] p-8 rounded-2xl shadow-sm border border-[var(--border-color)]">
+                <h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-[var(--text-main)]">
+                    <i data-lucide="calendar" class="w-6 h-6 text-purple-500"></i> <span
+                        data-i18n="mod_weekly_title">Planejamento Semanal</span>
+                </h2>
+
+                <div class="grid grid-cols-2 gap-12 relative mb-8">
+                    <!-- Bridge Connector Visual -->
+                    <div
+                        class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-100 p-2 rounded-full border border-slate-200 z-10">
+                        <i data-lucide="arrow-right-left" class="w-6 h-6 text-slate-400"></i>
+                    </div>
+
+                    <!-- Col 1: THEMES -->
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <label class="font-bold text-[var(--text-main)] text-lg" data-i18n="label_themes">Temas /
+                                Conteúdos</label>
+                            <span class="text-xs font-bold text-[var(--text-secondary)] uppercase"
+                                data-i18n="label_what_teach">O QUE Ensinar</span>
+                        </div>
+                        <div class="relative">
+                            <textarea id="plan-theme-input" onkeyup="simulateAiSuggest('theme')"
+                                class="w-full text-sm p-4 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl h-32 focus:outline-none focus:border-purple-500 transition-colors resize-none"
+                                data-i18n-placeholder="placeholder_themes"
+                                placeholder="Ex: Equação de 2º Grau..."></textarea>
+                            <div id="loading-skills"
+                                class="hidden absolute right-4 bottom-4 text-purple-500 animate-pulse"><i
+                                    data-lucide="loader-2" class="w-5 h-5 animate-spin"></i></div>
+                        </div>
+
+                        <!-- Suggested Skills Output -->
+                        <div id="suggested-skills-area" class="hidden space-y-2">
+                            <p class="text-xs font-bold text-purple-600 flex items-center gap-1"><i data-lucide="zap"
+                                    class="w-3 h-3"></i> Habilidades Sugeridas (BNCC):</p>
+                            <div class="flex flex-wrap gap-2" id="skills-chips">
+                                <!-- Chips injected here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Col 2: SKILLS -->
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <label class="font-bold text-[var(--text-main)] text-lg"
+                                data-i18n="label_skills">Habilidades / Competências</label>
+                            <span class="text-xs font-bold text-[var(--text-secondary)] uppercase"
+                                data-i18n="label_why_teach">PARA QUE Ensinar</span>
+                        </div>
+                        <div class="relative">
+                            <textarea id="plan-skill-input" onkeyup="simulateAiSuggest('skill')"
+                                class="w-full text-sm p-4 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl h-32 focus:outline-none focus:border-violet-500 transition-colors resize-none"
+                                data-i18n-placeholder="placeholder_skills" placeholder="Ex: EF08MA09..."></textarea>
+                            <div id="loading-themes"
+                                class="hidden absolute right-4 bottom-4 text-violet-500 animate-pulse"><i
+                                    data-lucide="loader-2" class="w-5 h-5 animate-spin"></i></div>
+                        </div>
+
+                        <!-- Suggested Themes Output -->
+                        <div id="suggested-themes-area" class="hidden space-y-2">
+                            <p class="text-xs font-bold text-violet-600 flex items-center gap-1"><i data-lucide="zap"
+                                    class="w-3 h-3"></i> <span data-i18n="suggested_themes">Temas Sugeridos:</span></p>
+                            <div class="flex flex-wrap gap-2" id="themes-chips">
+                                <!-- Chips injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NEW: Extended Planning Fields (Objectives, Evaluation, Logistics) -->
+                <div class="pt-8 border-t border-[var(--border-color)] grid grid-cols-2 gap-12">
+                    <!-- Detalhamento -->
+                    <div class="col-span-2 md:col-span-1 space-y-6">
+                        <h3 class="font-bold text-[var(--text-main)] flex items-center gap-2 h-6"><i
+                                data-lucide="file-text" class="w-5 h-5 text-indigo-500"></i> <span
+                                data-i18n="lesson_details">Detalhamento da Aula</span></h3>
+
+                        <!-- Objectives -->
+                        <div>
+                            <label class="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-2"
+                                data-i18n="learning_objectives">Objetivos de
+                                Aprendizagem</label>
+                            <div class="flex flex-wrap gap-2 mb-2 h-6">
+                                <button onclick="addText('plan-obj', 'Compreender o conceito de ')"
+                                    class="px-2 py-1 bg-[var(--bg-body)] hover:bg-[var(--border-color)] text-[var(--text-secondary)] text-[10px] font-bold rounded transition-colors">+
+                                    <span data-i18n="btn_understand">Compreender</span></button>
+                                <button onclick="addText('plan-obj', 'Analisar as causas de ')"
+                                    class="px-2 py-1 bg-[var(--bg-body)] hover:bg-[var(--border-color)] text-[var(--text-secondary)] text-[10px] font-bold rounded transition-colors">+
+                                    <span data-i18n="btn_analyze">Analisar</span></button>
+                                <button onclick="addText('plan-obj', 'Resolver problemas envolvendo ')"
+                                    class="px-2 py-1 bg-[var(--bg-body)] hover:bg-[var(--border-color)] text-[var(--text-secondary)] text-[10px] font-bold rounded transition-colors">+
+                                    <span data-i18n="btn_solve">Resolver</span></button>
+                            </div>
+                            <textarea id="plan-obj"
+                                class="w-full text-sm p-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl resize-none focus:outline-none focus:border-indigo-500 min-h-[140px]"
+                                data-i18n-placeholder="placeholder_obj"
+                                placeholder="O que o aluno será capaz de fazer..."></textarea>
+                        </div>
+
+                        <!-- Methodology -->
+                        <div>
+                            <label class="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-2"
+                                data-i18n="meth_eval">Metodologia de
+                                Avaliação</label>
+                            <div class="flex flex-wrap gap-2 mb-2 h-6">
+                                <button onclick="addText('plan-meth', 'Observação Direta')"
+                                    class="px-2 py-1 bg-[var(--bg-body)] hover:bg-[var(--border-color)] text-[var(--text-secondary)] text-[10px] font-bold rounded transition-colors">+
+                                    <span data-i18n="btn_obs">Observação</span></button>
+                                <button onclick="addText('plan-meth', 'Quiz Rápido')"
+                                    class="px-2 py-1 bg-[var(--bg-body)] hover:bg-[var(--border-color)] text-[var(--text-secondary)] text-[10px] font-bold rounded transition-colors">+
+                                    <span data-i18n="btn_quiz">Quiz</span></button>
+                                <button onclick="addText('plan-meth', 'Resolução de Exercícios')"
+                                    class="px-2 py-1 bg-[var(--bg-body)] hover:bg-[var(--border-color)] text-[var(--text-secondary)] text-[10px] font-bold rounded transition-colors">+
+                                    <span data-i18n="btn_exercises">Exercícios</span></button>
+                            </div>
+                            <textarea id="plan-meth"
+                                class="w-full text-sm p-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl resize-none focus:outline-none focus:border-indigo-500 min-h-[140px]"
+                                data-i18n-placeholder="placeholder_meth"
+                                placeholder="Como você verificará o aprendizado?"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Logística -->
+                    <div class="col-span-2 md:col-span-1 space-y-6">
+                        <h3 class="font-bold text-[var(--text-main)] flex items-center gap-2 h-6"><i data-lucide="box"
+                                class="w-5 h-5 text-indigo-500"></i> <span data-i18n="logistics_resources">Logística &
+                                Recursos</span></h3>
+
+                        <!-- Space -->
+                        <div>
+                            <label class="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-2"
+                                data-i18n="differentiated_space">Espaço
+                                Diferenciado</label>
+                            <!-- Spacer to enforce alignment -->
+                            <div class="h-6 mb-2"></div>
+                            <div class="grid grid-cols-2 gap-2 content-start min-h-[140px]">
+                                <label
+                                    class="flex items-center gap-2 p-3 border border-[var(--border-color)] rounded-lg cursor-pointer hover:bg-[var(--bg-body)] bg-[var(--bg-card)] text-[var(--text-main)] transition-colors h-14">
+                                    <input type="radio" name="space" class="text-indigo-600 focus:ring-indigo-500"
+                                        checked>
+                                    <span class="text-xs font-bold" data-i18n="space_standard">Sala Padrão</span>
+                                </label>
+                                <label
+                                    class="flex items-center gap-2 p-3 border border-[var(--border-color)] rounded-lg cursor-pointer hover:bg-[var(--bg-body)] bg-[var(--bg-card)] text-[var(--text-main)] transition-colors h-14">
+                                    <input type="radio" name="space" class="text-indigo-600 focus:ring-indigo-500">
+                                    <span class="text-xs font-bold" data-i18n="space_lab">Lab. Informática</span>
+                                </label>
+                                <label
+                                    class="flex items-center gap-2 p-3 border border-[var(--border-color)] rounded-lg cursor-pointer hover:bg-[var(--bg-body)] bg-[var(--bg-card)] text-[var(--text-main)] transition-colors h-14">
+                                    <input type="radio" name="space" class="text-indigo-600 focus:ring-indigo-500">
+                                    <span class="text-xs font-bold" data-i18n="space_library">Biblioteca</span>
+                                </label>
+                                <label
+                                    class="flex items-center gap-2 p-3 border border-[var(--border-color)] rounded-lg cursor-pointer hover:bg-[var(--bg-body)] bg-[var(--bg-card)] text-[var(--text-main)] transition-colors h-14">
+                                    <input type="radio" name="space" class="text-indigo-600 focus:ring-indigo-500">
+                                    <span class="text-xs font-bold" data-i18n="space_outdoor">Pátio / Externo</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Special Resources -->
+                        <div>
+                            <label class="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-2"
+                                data-i18n="special_resources">Recursos
+                                Especiais</label>
+                            <div class="flex flex-wrap gap-2 mb-2 h-6">
+                                <button onclick="addText('plan-res', 'Projetor Multimídia')"
+                                    class="px-2 py-1 bg-[var(--bg-body)] hover:bg-[var(--border-color)] text-[var(--text-secondary)] text-[10px] font-bold rounded transition-colors">+
+                                    <span data-i18n="btn_projector">Projetor</span></button>
+                                <button onclick="addText('plan-res', 'Chromebooks')"
+                                    class="px-2 py-1 bg-[var(--bg-body)] hover:bg-[var(--border-color)] text-[var(--text-secondary)] text-[10px] font-bold rounded transition-colors">+
+                                    <span data-i18n="btn_chromebooks">Chromebooks</span></button>
+                                <button onclick="addText('plan-res', 'Material Dourado')"
+                                    class="px-2 py-1 bg-[var(--bg-body)] hover:bg-[var(--border-color)] text-[var(--text-secondary)] text-[10px] font-bold rounded transition-colors">+
+                                    <span data-i18n="btn_material">Material</span></button>
+                            </div>
+                            <textarea id="plan-res"
+                                class="w-full text-sm p-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl resize-none focus:outline-none focus:border-indigo-500 min-h-[140px]"
+                                data-i18n-placeholder="placeholder_res" placeholder="Materiais extras?"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-6 border-t border-[var(--border-color)] flex justify-end gap-3">
+                    <button
+                        class="px-6 py-3 text-[var(--text-secondary)] font-bold text-sm hover:bg-[var(--bg-body)] rounded-xl transition-colors"
+                        data-i18n="btn_save_draft">Salvar
+                        Rascunho</button>
+                    <button
+                        class="px-6 py-3 bg-slate-900 dark:bg-[#7928CA] text-white font-bold text-sm rounded-xl hover:bg-black shadow-lg flex items-center gap-2"><i
+                            data-lucide="check" class="w-4 h-4"></i> <span data-i18n="btn_finish_plan">Finalizar
+                            Planejamento</span></button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-trimestral" class="hidden animate-scale-in">
+            <div class="grid grid-cols-3 gap-6">
+                <!-- Goals -->
+                <div
+                    class="col-span-2 bg-[var(--bg-card)] p-8 rounded-2xl shadow-sm border border-[var(--border-color)]">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold flex items-center gap-2 text-[var(--text-main)]"><i
+                                data-lucide="map" class="w-6 h-6 text-purple-500"></i> <span
+                                data-i18n="quarterly_goals">Objetivos do Trimestre</span></h2>
+                        <button class="text-sm text-violet-600 font-bold hover:underline" data-i18n="btn_add_goal">+
+                            Adicionar
+                            Meta</button>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <div
+                                class="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center font-bold text-lg">
+                                1</div>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-slate-800" data-i18n="goal_algebra">Domínio da Álgebra Básica
+                                </h4>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 75%"></div>
+                                </div>
+                            </div>
+                            <span class="font-bold text-green-600">75%</span>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+                            <div
+                                class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-lg">
+                                2</div>
+                            <div class="flex-1">
+                                <h4 class="font-bold text-slate-800" data-i18n="goal_problems">Interpretação de
+                                    Problemas</h4>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                    <div class="bg-amber-500 h-2 rounded-full" style="width: 40%"></div>
+                                </div>
+                            </div>
+                            <span class="font-bold text-amber-600">40%</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Calendar Widget (Visual) -->
+                <div class="bg-[var(--bg-card)] p-6 rounded-2xl shadow-sm border border-[var(--border-color)]">
+                    <h3 class="font-bold text-[var(--text-secondary)] uppercase text-xs mb-4"
+                        data-i18n="important_milestones">Marcos Importantes</h3>
+                    <div class="space-y-4">
+                        <div class="flex gap-3">
+                            <div class="w-10 text-center font-bold text-slate-400 text-xs"><span
+                                    data-i18n="month_feb">FEV</span><br><span class="text-lg text-slate-800">28</span>
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm" data-i18n="milestone_partial_exam">Prova Parcial</p>
+                                <p class="text-xs text-slate-500" data-i18n="milestone_partial_desc">Capítulos 1 e 2</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <div class="w-10 text-center font-bold text-slate-400 text-xs"><span
+                                    data-i18n="month_mar">MAR</span><br><span class="text-lg text-slate-800">15</span>
+                            </div>
+                            <div>
+                                <p class="font-bold text-sm" data-i18n="milestone_delivery">Entrega do Trabalho</p>
+                                <p class="text-xs text-slate-500" data-i18n="milestone_delivery_desc">Em Grupo -
+                                    Geometria</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- === VIEW: AVALIACOES === -->
+        <div id="view-avaliacoes" class="hidden animate-scale-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Create New -->
+                <button
+                    class="h-48 rounded-2xl border-2 border-dashed border-[var(--border-color)] flex flex-col items-center justify-center text-[var(--text-secondary)] hover:border-violet-500 hover:text-violet-600 transition-colors group">
+                    <div
+                        class="w-12 h-12 rounded-full bg-[var(--bg-body)] group-hover:bg-violet-50 flex items-center justify-center mb-2 transition-colors">
+                        <i data-lucide="plus" class="w-6 h-6"></i>
+                    </div>
+                    <span class="font-bold text-sm" data-i18n="new_assessment">Nova Avaliação</span>
+                </button>
+
+                <!-- Assessment Card -->
+                <div onclick="openAssessment(1)"
+                    class="bg-[var(--bg-card)] p-6 rounded-2xl shadow-sm border border-[var(--border-color)] hover:border-violet-400 cursor-pointer transition-all group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-purple-100/10 text-purple-600 rounded-lg"><i data-lucide="file-text"
+                                class="w-6 h-6"></i></div>
+                        <span class="px-2 py-1 bg-green-100 text-green-700 text-[10px] font-bold rounded uppercase"
+                            data-i18n="status_completed">Concluída</span>
+                    </div>
+                    <h3 class="font-bold text-lg text-[var(--text-main)] group-hover:text-violet-600 transition-colors"
+                        data-i18n="exam_algebra">
+                        Prova
+                        Mensal - Álgebra</h3>
+                    <p class="text-xs text-[var(--text-secondary)] mb-6" data-i18n="assess_meta_algebra">Realizada em
+                        10/02 • Peso 2.0</p>
+                    <div class="flex items-center justify-between border-t border-[var(--border-color)] pt-4">
+                        <div class="flex -space-x-2">
+                            <div class="w-8 h-8 rounded-full border-2 border-[var(--bg-card)] bg-gray-300"></div>
+                            <div class="w-8 h-8 rounded-full border-2 border-[var(--bg-card)] bg-gray-300"></div>
+                            <div
+                                class="w-8 h-8 rounded-full border-2 border-[var(--bg-card)] bg-gray-300 flex items-center justify-center text-[10px] font-bold text-slate-600">
+                                +27</div>
+                        </div>
+                        <span class="text-xs font-bold text-[var(--text-secondary)]"><span data-i18n="view_grades">Ver
+                                Notas</span> <i data-lucide="arrow-right" class="w-3 h-3 inline"></i></span>
+                    </div>
+                </div>
+
+                <!-- Another Card -->
+                <div
+                    class="bg-[var(--bg-card)] p-6 rounded-2xl shadow-sm border border-[var(--border-color)] hover:border-violet-400 cursor-pointer transition-all group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="p-2 bg-amber-100/10 text-amber-600 rounded-lg"><i data-lucide="users"
+                                class="w-6 h-6"></i></div>
+                        <span class="px-2 py-1 bg-blue-100 text-blue-700 text-[10px] font-bold rounded uppercase"
+                            data-i18n="status_in_progress">Em
+                            Andamento</span>
+                    </div>
+                    <h3 class="font-bold text-lg text-[var(--text-main)] group-hover:text-violet-600 transition-colors"
+                        data-i18n="group_work">
+                        Trabalho em
+                        Grupo</h3>
+                    <p class="text-xs text-[var(--text-secondary)] mb-6" data-i18n="assess_meta_group">Entrega: 25/02 •
+                        Peso 1.5</p>
+                    <div class="w-full bg-[var(--bg-body)] rounded-full h-2">
+                        <div class="bg-blue-500 h-2 rounded-full" style="width: 45%"></div>
+                    </div>
+                    <p class="text-xs text-[var(--text-secondary)] mt-2 font-bold text-right"><span
+                            data-i18n="label_corrected_pct">45% Corrigido</span></p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- === MODALS === -->
+
+    <!-- 1. STUDENT PROFILE MODAL (Pedagogical Focus) -->
+    <div id="profile-modal"
+        class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div
+            class="bg-white w-full max-w-4xl h-[85vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-scale-in">
+            <header class="bg-slate-900 text-white p-8 flex justify-between items-start">
+                <div class="flex gap-6 items-center">
+                    <div id="prof-avatar"
+                        class="w-24 h-24 rounded-full border-4 border-white/10 avatar-sprite shadow-xl"></div>
+                    <div>
+                        <h2 id="prof-name" class="text-3xl font-bold">Nome do Aluno</h2>
+                        <div class="flex items-center gap-4 mt-2 text-slate-300 text-sm">
+                            <span class="flex items-center gap-1"><i data-lucide="hash" class="w-4 h-4"></i> <span
+                                    data-i18n="label_id">ID</span>:
+                                2024-882</span>
+                            <span class="px-2 py-0.5 bg-white/10 rounded text-white text-xs font-bold"
+                                data-i18n="class_8b">8º Ano B</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="closeModal('profile-modal')"
+                    class="p-2 hover:bg-white/10 rounded-lg transition-colors"><i data-lucide="x"
+                        class="w-6 h-6"></i></button>
+            </header>
+
+            <div class="flex-1 overflow-y-auto bg-[var(--bg-body)] p-8">
+                <div class="grid grid-cols-3 gap-8">
+                    <!-- Col 1: Metrics -->
+                    <div class="space-y-6">
+                        <div class="bg-[var(--bg-card)] p-6 rounded-2xl shadow-sm border border-[var(--border-color)]">
+                            <h4 class="text-xs font-bold text-[var(--text-secondary)] uppercase mb-4"
+                                data-i18n="global_presence">Presença Global</h4>
+                            <div class="flex items-center justify-center relative h-32">
+                                <div class="absolute text-2xl font-bold text-[var(--text-main)]">92%</div>
+                                <svg class="w-32 h-32 transform -rotate-90">
+                                    <circle cx="64" cy="64" r="56" stroke="var(--border-color)" stroke-width="8"
+                                        fill="none" />
+                                    <circle cx="64" cy="64" r="56" stroke="#10B981" stroke-width="8" fill="none"
+                                        stroke-dasharray="351" stroke-dashoffset="28" stroke-linecap="round" />
+                                </svg>
+                            </div>
+                            <p class="text-center text-xs text-[var(--text-secondary)] mt-2">29 <span
+                                    data-i18n="label_presences">Presenças</span> / 2 <span
+                                    data-i18n="label_absences">Faltas</span></p>
+                        </div>
+                        <div class="bg-[var(--bg-card)] p-6 rounded-2xl shadow-sm border border-[var(--border-color)]">
+                            <h4 class="text-xs font-bold text-[var(--text-secondary)] uppercase mb-4"
+                                data-i18n="engagement_behavior">Engajamento & Comportamento</h4>
+                            <!-- Premium Radial Stats -->
+                            <div class="flex items-center gap-4 mb-4">
+                                <div class="flex-1 text-center p-2 bg-green-50 rounded-xl border border-green-100">
+                                    <span class="block text-xl font-bold text-green-700">85%</span>
+                                    <span class="text-[10px] font-bold text-green-600 uppercase"
+                                        data-i18n="label_participation">Participação</span>
+                                </div>
+                                <div class="flex-1 text-center p-2 bg-violet-50 rounded-xl border border-violet-100">
+                                    <span class="block text-xl font-bold text-violet-700">9.2</span>
+                                    <span class="text-[10px] font-bold text-violet-600 uppercase"
+                                        data-i18n="label_behavior_avg">Média Comp.</span>
+                                </div>
+                            </div>
+                            <!-- Detailed Bars -->
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1"><span
+                                            class="text-slate-500" data-i18n="label_tasks">Tarefas em Sala</span> <span
+                                            class="text-slate-900">18/20</span></div>
+                                    <div class="w-full bg-slate-100 rounded-full h-1.5">
+                                        <div class="bg-indigo-500 h-1.5 rounded-full" style="width: 90%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1"><span
+                                            class="text-slate-500" data-i18n="label_collab">Colaboração</span> <span
+                                            class="text-slate-900">Alto</span></div>
+                                    <div class="w-full bg-slate-100 rounded-full h-1.5">
+                                        <div class="bg-violet-500 h-1.5 rounded-full" style="width: 85%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold mb-1"><span
+                                            class="text-slate-500" data-i18n="label_punctuality">Pontualidade</span>
+                                        <span class="text-slate-900">Regular</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-1.5">
+                                        <div class="bg-amber-500 h-1.5 rounded-full" style="width: 60%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Col 2 & 3: Pedagogical History -->
+                    <div class="col-span-2 space-y-6">
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase mb-4 flex items-center gap-2"><i
+                                    data-lucide="trending-up" class="w-4 h-4"></i> <span
+                                    data-i18n="academic_performance">Evolução Pedagógica (Notas & Trabalhos)</span></h4>
+                            <div class="h-48 flex items-end justify-between px-4 pb-2 border-b border-slate-100 gap-4">
+                                <!-- Simple CSS Graph Bars -->
+                                <div class="w-full bg-slate-100 rounded-t h-[60%] relative group">
+                                    <div
+                                        class="absolute bottom-full mb-1 w-full text-center text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                                        6.0</div>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-t h-[70%] relative group">
+                                    <div
+                                        class="absolute bottom-full mb-1 w-full text-center text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                                        7.0</div>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-t h-[65%] relative group">
+                                    <div
+                                        class="absolute bottom-full mb-1 w-full text-center text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                                        6.5</div>
+                                </div>
+                                <div class="w-full bg-violet-200 rounded-t h-[80%] relative group">
+                                    <div
+                                        class="absolute bottom-full mb-1 w-full text-center text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                                        8.0</div>
+                                </div>
+                                <div class="w-full bg-violet-500 rounded-t h-[85%] relative group">
+                                    <div
+                                        class="absolute bottom-full mb-1 w-full text-center text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                                        8.5</div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-slate-400 font-bold uppercase mt-2">
+                                <span data-i18n="month_feb">Fev</span><span data-i18n="month_mar">Mar</span><span
+                                    data-i18n="month_apr">Abr</span><span data-i18n="month_may">Mai</span><span
+                                    data-i18n="month_jun">Jun</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase mb-4" data-i18n="pedagogical_history">
+                                Histórico de Observações
+                                (Recentes)</h4>
+                            <div class="space-y-3">
+                                <div
+                                    class="flex gap-4 items-start p-3 bg-slate-50 rounded-lg border border-slate-100 hover:border-slate-300 transition-colors">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-white flex items-center justify-center border border-slate-200 text-slate-400 text-xs font-bold flex-shrink-0">
+                                        20/12</div>
+                                    <div>
+                                        <div class="flex gap-2 mb-1">
+                                            <span
+                                                class="px-2 py-0.5 bg-green-50 text-green-700 text-[10px] font-bold rounded border border-green-100"
+                                                data-i18n="tag_participativo">Participativo</span>
+                                            <span
+                                                class="px-2 py-0.5 bg-green-50 text-green-700 text-[10px] font-bold rounded border border-green-100"
+                                                data-i18n="tag_ajudou_colega">Ajudou
+                                                Colega</span>
+                                        </div>
+                                        <p class="text-sm text-slate-600" data-i18n="obs_proactive_desc">Demonstrou
+                                            muita proatividade durante a
+                                            resolução dos exercícios em grupo.</p>
+                                    </div>
+                                </div>
+                                <div
+                                    class="flex gap-4 items-start p-3 bg-slate-50 rounded-lg border border-slate-100 hover:border-slate-300 transition-colors">
+                                    <div
+                                        class="w-10 h-10 rounded-full bg-white flex items-center justify-center border border-slate-200 text-slate-400 text-xs font-bold flex-shrink-0">
+                                        18/12</div>
+                                    <div>
+                                        <div class="flex gap-2 mb-1">
+                                            <span
+                                                class="px-2 py-0.5 bg-yellow-50 text-yellow-700 text-[10px] font-bold rounded border border-yellow-100"
+                                                data-i18n="tag_material">Esqueceu
+                                                Material</span>
+                                        </div>
+                                        <p class="text-sm text-slate-600" data-i18n="obs_no_material_desc">Veio sem o
+                                            livro didático, mas acompanhou com
+                                            o colega.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. NEURO MODAL (The Excellent One) -->
+    <div id="neuro-modal"
+        class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div
+            class="bg-white w-full max-w-3xl h-[85vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-scale-in">
+            <header class="bg-indigo-900 text-white p-6 flex justify-between items-center">
+                <div class="flex gap-4 items-center">
+                    <div class="w-16 h-16 rounded-full border-2 border-white/20 bg-cover avatar-sprite"
+                        style="background-position: 50% 0%"></div>
+                    <div>
+                        <h2 class="font-bold text-xl">Bruno Souza</h2>
+                        <div class="flex gap-2 mt-1">
+                            <span
+                                class="px-2 py-0.5 bg-white/20 text-white text-[10px] font-bold rounded uppercase">TDAH</span>
+                            <span
+                                class="px-2 py-0.5 bg-white/20 text-white text-[10px] font-bold rounded uppercase">Dislexia</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="closeModal('neuro-modal')" class="text-white/50 hover:text-white"><i data-lucide="x"
+                        class="w-6 h-6"></i></button>
+            </header>
+            <div class="flex-1 overflow-y-auto bg-slate-50 p-8 grid grid-cols-2 gap-8">
+                <div class="space-y-6">
+                    <section class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="text-xs font-bold uppercase text-slate-400 mb-4 flex items-center gap-2"><i
+                                data-lucide="users" class="w-4 h-4"></i> <span data-i18n="label_guardians">Responsáveis
+                                (Emergência)</span></h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
+                                <div><span class="block font-bold text-sm"><span data-i18n="label_mother">Mãe</span>:
+                                        Cláudia Souza</span><span class="text-xs text-slate-500"
+                                        data-i18n="label_principal">Principal</span></div>
+                                <div class="flex gap-2">
+                                    <button class="p-2 bg-green-100 text-green-700 rounded hover:bg-green-200"
+                                        title="WhatsApp"><i data-lucide="message-circle" class="w-4 h-4"></i></button>
+                                    <button class="p-2 bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
+                                        title="Ligar"><i data-lucide="phone" class="w-4 h-4"></i></button>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
+                                <div><span class="block font-bold text-sm"><span data-i18n="label_father">Pai</span>:
+                                        Roberto Souza</span><span class="text-xs text-slate-500"
+                                        data-i18n="label_secondary">Secundário</span></div>
+                                <div class="flex gap-2">
+                                    <button class="p-2 bg-green-100 text-green-700 rounded hover:bg-green-200"
+                                        title="WhatsApp"><i data-lucide="message-circle" class="w-4 h-4"></i></button>
+                                    <button class="p-2 bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
+                                        title="Ligar"><i data-lucide="phone" class="w-4 h-4"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section
+                        class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm border-l-4 border-l-blue-500">
+                        <h4 class="text-xs font-bold uppercase text-blue-500 mb-2 flex items-center gap-2"><i
+                                data-lucide="activity" class="w-4 h-4"></i> <span
+                                data-i18n="label_health_medication">Saúde & Medicação</span></h4>
+                        <div class="flex items-start gap-4 mb-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="pill" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-900 text-sm">Ritalina 10mg</p>
+                                <p class="text-xs text-slate-600" data-i18n="medication_note_bruno">Tomar às 13:00 (Após
+                                    almoço).</p>
+                                <span
+                                    class="inline-block mt-1 px-2 py-0.5 bg-red-100 text-red-600 text-[10px] font-bold rounded"><span
+                                        data-i18n="label_administered_school">Administrado
+                                        na Escola?</span> <span data-i18n="label_yes">SIM</span></span>
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-500 border-t pt-2 mt-2"><strong
+                                data-i18n="label_doctor">Médico:</strong> Dr. Pedro Ramos
+                            (<span data-i18n="label_neuropediatrician">Neuropediatra</span>)</div>
+                        <a href="#" class="text-[10px] text-blue-500 hover:underline">pedro.neuro@clinica.com.br</a>
+                    </section>
+                </div>
+                <div class="space-y-6">
+                    <section
+                        class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm border-l-4 border-l-indigo-500">
+                        <h4 class="text-xs font-bold uppercase text-indigo-500 mb-4 flex items-center gap-2"><i
+                                data-lucide="lightbulb" class="w-4 h-4"></i> <span
+                                data-i18n="label_pedagogical_strategies">Estratégias Pedagógicas (PDI)</span></h4>
+                        <ul class="space-y-3 text-sm text-slate-700">
+                            <li class="flex gap-2 items-start"><span class="text-indigo-500">•</span> <strong><span
+                                        data-i18n="pdi_seat">Assento
+                                        Preferencial</span>:</strong> <span data-i18n="pdi_seat_desc">Primeira fila,
+                                    longe da porta.</span></li>
+                            <li class="flex gap-2 items-start"><span class="text-indigo-500">•</span> <strong><span
+                                        data-i18n="pdi_time">Tempo
+                                        Estendido</span>:</strong> <span data-i18n="pdi_time_desc">+25% em avaliações
+                                    escritas.</span></li>
+                            <li class="flex gap-2 items-start"><span class="text-indigo-500">•</span> <strong><span
+                                        data-i18n="pdi_tasks">Quebra de
+                                        Tarefas</span>:</strong> <span data-i18n="pdi_tasks_desc">Dividir enunciados
+                                    complexos.</span></li>
+                            <li class="flex gap-2 items-start"><span class="text-indigo-500">•</span> <strong><span
+                                        data-i18n="pdi_break">Pausa
+                                        Ativa</span>:</strong> <span data-i18n="pdi_break_desc">Permitir saída rápida
+                                    (2min) se agitado.</span></li>
+                            <li class="flex gap-2 items-start"><span class="text-indigo-500">•</span>
+                                <strong><span data-i18n="pdi_reading">Leitura</span>:</strong> <span
+                                    data-i18n="pdi_reading_desc">Não forçar leitura em voz
+                                    alta sem aviso prévio.</span>
+                            </li>
+                            <li class="flex gap-2 items-start"><span class="text-indigo-500">•</span> <strong><span
+                                        data-i18n="pdi_visual">Recursos
+                                        Visuais</span>:</strong> <span data-i18n="pdi_visual_desc">Permitir uso de mapas
+                                    mentais.</span></li>
+                        </ul>
+                    </section>
+                    <section class="bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+                        <h4 class="text-xs font-bold text-indigo-800 mb-2" data-i18n="label_summary_diagnosis">
+                            Diagnóstico Resumido</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed" data-i18n="diagnosis_bruno">Aluno com TDAH
+                            combinado e dislexia leve.
+                            Processamento fonológico lento, mas alta criatividade e inteligência espacial. Responde bem
+                            a estímulos visuais e reforço positivo imediato.</p>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. INDIVIDUAL OBS MODAL (Replaced Popover) -->
+    <div id="individual-obs-modal"
+        class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-scale-in">
+            <header class="bg-slate-50 border-b border-slate-100 p-4 flex justify-between items-center">
+                <div>
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="eye"
+                            class="w-5 h-5 text-violet-600"></i> <span data-i18n="label_individual_obs">Observação
+                            Individual</span></h3>
+                    <p id="obs-modal-student-name" class="text-xs text-slate-500">Nome do Aluno</p>
+                </div>
+                <button onclick="closeModal('individual-obs-modal')"
+                    class="p-1 hover:bg-slate-200 rounded transition-colors"><i data-lucide="x"
+                        class="w-5 h-5 text-slate-400"></i></button>
+            </header>
+
+            <div class="p-6">
+                <div class="grid grid-cols-2 gap-2 mb-4">
+                    <button onclick="addTagToObs('tag_participativo')"
+                        class="obs-tag px-3 py-2 bg-slate-50 text-slate-600 text-xs font-bold rounded-lg border border-slate-200 hover:bg-green-50 hover:text-green-700 hover:border-green-200 transition-all text-left"
+                        data-i18n="tag_participativo">Participativo</button>
+                    <button onclick="addTagToObs('tag_ajudou_colega')"
+                        class="obs-tag px-3 py-2 bg-slate-50 text-slate-600 text-xs font-bold rounded-lg border border-slate-200 hover:bg-green-50 hover:text-green-700 hover:border-green-200 transition-all text-left"
+                        data-i18n="tag_ajudou_colega">Ajudou
+                        Colega</button>
+                    <button onclick="addTagToObs('tag_distracted')"
+                        class="obs-tag px-3 py-2 bg-slate-50 text-slate-600 text-xs font-bold rounded-lg border border-slate-200 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 transition-all text-left"
+                        data-i18n="tag_distracted">Distraído</button>
+                    <button onclick="addTagToObs('tag_material')"
+                        class="obs-tag px-3 py-2 bg-slate-50 text-slate-600 text-xs font-bold rounded-lg border border-slate-200 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 transition-all text-left"
+                        data-i18n="tag_material">Sem
+                        Material</button>
+                    <button onclick="addTagToObs('tag_excessive_talk')"
+                        class="obs-tag px-3 py-2 bg-slate-50 text-slate-600 text-xs font-bold rounded-lg border border-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-all text-left"
+                        data-i18n="tag_excessive_talk">Conversa
+                        Excessiva</button>
+                    <button onclick="addTagToObs('tag_cellphone')"
+                        class="obs-tag px-3 py-2 bg-slate-50 text-slate-600 text-xs font-bold rounded-lg border border-slate-200 hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition-all text-left"
+                        data-i18n="tag_cellphone">Uso
+                        de Celular</button>
+                </div>
+
+                <h4 class="text-xs font-bold text-slate-400 uppercase mb-2" data-i18n="label_text_note">Nota de Texto
+                </h4>
+                <textarea id="obs-textarea-modal" placeholder="Descreva o comportamento ou observação de hoje..."
+                    class="w-full text-sm p-3 bg-slate-50 border border-slate-200 rounded-xl h-24 resize-none focus:outline-none focus:border-violet-500"
+                    data-i18n-placeholder="placeholder_obs_today"></textarea>
+
+                <div class="flex justify-end mt-4">
+                    <button onclick="saveObsFromModal()"
+                        class="px-6 py-2 bg-slate-900 text-white font-bold rounded-lg hover:bg-black transition-colors w-full"
+                        data-i18n="btn_save_obs">Salvar
+                        Observação</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. GENERAL OBS MODAL (Class Wide) -->
+    <div id="general-obs-modal"
+        class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden animate-scale-in">
+            <header class="bg-slate-50 border-b border-slate-100 p-4 flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2"><i data-lucide="clipboard-list"
+                        class="w-5 h-5 text-violet-600"></i> <span data-i18n="label_class_occurrences">Ocorrências
+                        Gerais da Turma</span></h3>
+                <button onclick="closeModal('general-obs-modal')"
+                    class="p-1 hover:bg-slate-200 rounded transition-colors"><i data-lucide="x"
+                        class="w-5 h-5 text-slate-400"></i></button>
+            </header>
+            <div class="p-6 space-y-4">
+                <textarea id="gen-obs-text"
+                    class="w-full h-40 bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm focus:outline-none focus:border-violet-500"
+                    placeholder="Registre aqui ocorrências que afetam a turma toda (ex: aula interrompida por evento, comportamento geral agitado, etc)..."
+                    data-i18n-placeholder="placeholder_class_occurrences"></textarea>
+                <div class="flex justify-end">
+                    <button onclick="saveGeneralObs()"
+                        class="px-6 py-2 bg-slate-900 text-white font-bold rounded-lg hover:bg-black transition-colors"
+                        data-i18n="btn_save_record">Salvar
+                        Registro</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. ASSESSMENT GRADING MODAL (The new rich one) -->
+    <div id="assessment-modal" class="hidden fixed inset-0 bg-white z-[60] flex flex-col animate-scale-in">
+        <!-- Header -->
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 flex-shrink-0">
+            <div class="flex items-center gap-4">
+                <button onclick="closeModal('assessment-modal')" class="p-2 hover:bg-slate-100 rounded-full"><i
+                        data-lucide="arrow-left" class="w-6 h-6 text-slate-600"></i></button>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900" data-i18n="exam_algebra">Prova Mensal - Álgebra</h2>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="text-[10px] font-bold uppercase text-slate-400"
+                            data-i18n="label_type_info">Tipo:</span>
+                        <!-- Type Toggle -->
+                        <div class="flex bg-slate-100 rounded-lg p-0.5">
+                            <button onclick="setAssessmentType('objective')" id="btn-type-obj"
+                                class="px-2 py-0.5 rounded text-[10px] font-bold bg-white text-slate-800 shadow-sm transition-all"
+                                data-i18n="btn_type_objective">Objetiva</button>
+                            <button onclick="setAssessmentType('holistic')" id="btn-type-hol"
+                                class="px-2 py-0.5 rounded text-[10px] font-bold text-slate-500 hover:text-slate-800 transition-all"
+                                data-i18n="btn_type_holistic">Holística
+                                (Comportamental)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="alert('Boletim Gerado!')"
+                    class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                    <i data-lucide="file-bar-chart" class="w-4 h-4"></i> <span
+                        data-i18n="btn_preview_report">Pré-visualizar Boletim</span>
+                </button>
+                <div class="h-8 w-px bg-slate-200"></div>
+                <button class="px-4 py-2 bg-slate-900 text-white text-sm font-bold rounded-lg hover:bg-black shadow-lg"
+                    data-i18n="btn_save_grades">Salvar
+                    Notas</button>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-hidden flex">
+            <!-- Sidebar Students -->
+            <div class="w-64 border-r border-slate-200 overflow-y-auto bg-slate-50 flex-shrink-0">
+                <div class="p-4 border-b border-slate-200">
+                    <input type="text" placeholder="Buscar aluno..."
+                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs outline-none focus:border-violet-500"
+                        data-i18n-placeholder="search_placeholder">
+                </div>
+                <!-- List Mock -->
+                <div class="divide-y divide-slate-100" id="assessment-student-list">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+
+            <!-- Main Grading Area -->
+            <div class="flex-1 flex overflow-hidden">
+                <!-- Center: Grading Interface -->
+                <div class="flex-1 overflow-y-auto p-12">
+                    <div class="max-w-3xl mx-auto">
+                        <div class="flex items-center gap-4 mb-8">
+                            <div id="grad-avatar"
+                                class="w-16 h-16 rounded-full border-4 border-slate-100 avatar-sprite shadow-sm"
+                                style="background-position: 0% 0%"></div>
+                            <div>
+                                <h1 id="grad-name" class="text-2xl font-bold text-slate-800">Ana Beatriz Rocha</h1>
+                                <p class="text-slate-500 text-sm">8º Ano B • <span
+                                        class="text-green-600 font-bold"><span
+                                            data-i18n="label_attendance_short">Presença</span> 92%</span></p>
+                            </div>
+                        </div>
+
+                        <!-- MODE: OBJECTIVE (Deep Analysis) -->
+                        <div id="grading-objective" class="animate-scale-in">
+                            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 mb-6">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h3 class="font-bold text-lg flex items-center gap-2"><i data-lucide="file-check"
+                                            class="w-5 h-5 text-violet-500"></i> <span
+                                            data-i18n="title_correction">Correção da Prova</span></h3>
+                                    <button
+                                        class="text-xs font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1"><i
+                                            data-lucide="printer" class="w-4 h-4"></i> <span
+                                            data-i18n="btn_print">Imprimir Prova</span></button>
+                                </div>
+
+                                <!-- Exam Matrix Stub -->
+                                <div class="space-y-4 mb-6">
+                                    <div
+                                        class="grid grid-cols-12 gap-2 text-xs font-bold text-slate-400 uppercase text-center mb-1">
+                                        <div class="col-span-1" data-i18n="header_qst">Qst</div>
+                                        <div class="col-span-2" data-i18n="header_key">Gabarito</div>
+                                        <div class="col-span-2" data-i18n="header_student_ans">Aluno</div>
+                                        <div class="col-span-7 text-left pl-2" data-i18n="header_skill">Habilidade /
+                                            Competência</div>
+                                    </div>
+                                    <!-- Q1 -->
+                                    <div
+                                        class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-lg text-sm">
+                                        <div class="col-span-1 font-bold text-center text-slate-600">01</div>
+                                        <div class="col-span-2 text-center text-slate-500 font-mono">B</div>
+                                        <div class="col-span-2 text-center font-mono"><input type="text" value="B"
+                                                class="w-8 text-center bg-green-100 text-green-700 font-bold rounded border-green-200 uppercase"
+                                                maxlength="1"></div>
+                                        <div class="col-span-7 text-xs text-slate-600 truncate px-2"
+                                            data-i18n="skill_algebra_01">EF08MA03 - Resolver
+                                            problemas de contagem</div>
+                                    </div>
+                                    <!-- Q2 -->
+                                    <div
+                                        class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-lg text-sm">
+                                        <div class="col-span-1 font-bold text-center text-slate-600">02</div>
+                                        <div class="col-span-2 text-center text-slate-500 font-mono">C</div>
+                                        <div class="col-span-2 text-center font-mono"><input type="text" value="A"
+                                                class="w-8 text-center bg-red-100 text-red-700 font-bold rounded border-red-200 uppercase"
+                                                maxlength="1"></div>
+                                        <div class="col-span-7 text-xs text-slate-600 truncate px-2"
+                                            data-i18n="skill_algebra_02">EF08MA04 - Calcular
+                                            porcentagens</div>
+                                    </div>
+                                    <!-- Q3 -->
+                                    <div
+                                        class="grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-lg text-sm">
+                                        <div class="col-span-1 font-bold text-center text-slate-600">03</div>
+                                        <div class="col-span-2 text-center text-slate-500 font-mono">A</div>
+                                        <div class="col-span-2 text-center font-mono"><input type="text" value="A"
+                                                class="w-8 text-center bg-green-100 text-green-700 font-bold rounded border-green-200 uppercase"
+                                                maxlength="1"></div>
+                                        <div class="col-span-7 text-xs text-slate-600 truncate px-2"
+                                            data-i18n="skill_algebra_03">EF08MA01 - Notação
+                                            científica</div>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 bg-violet-50 rounded-xl flex items-center justify-between">
+                                    <div>
+                                        <span class="block text-xs font-bold text-cyan-800 uppercase"
+                                            data-i18n="distractor_analysis">Análise de
+                                            Distratores</span>
+                                        <span class="text-xs text-violet-700" data-i18n="distractor_insight">O erro na
+                                            Q2 (A) indica dificuldade em
+                                            interpretar frações como porcentagem.</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="block text-xs font-bold text-cyan-800 uppercase"
+                                            data-i18n="partial_grade">Nota
+                                            Parcial</span>
+                                        <span class="text-2xl font-bold text-violet-600">6.6</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- MODE: HOLISTIC (Deep Behavioral) -->
+                        <div id="grading-holistic" class="hidden animate-scale-in">
+                            <div class="grid grid-cols-2 gap-6 mb-6">
+                                <div class="bg-white p-5 rounded-xl border border-slate-200">
+                                    <div class="flex justify-between mb-2">
+                                        <label class="font-bold text-slate-700 text-sm"
+                                            data-i18n="label_behavior">Comportamento</label>
+                                        <span class="text-xs font-bold text-purple-600"
+                                            data-i18n="val_exemplary">Exemplar</span>
+                                    </div>
+                                    <input type="range" class="w-full accent-purple-500" value="95">
+                                </div>
+                                <div class="bg-white p-5 rounded-xl border border-slate-200">
+                                    <div class="flex justify-between mb-2">
+                                        <label class="font-bold text-slate-700 text-sm"
+                                            data-i18n="label_engagement">Engajamento /
+                                            Participação</label>
+                                        <span class="text-xs font-bold text-purple-600" data-i18n="val_high">Alto</span>
+                                    </div>
+                                    <input type="range" class="w-full accent-purple-500" value="85">
+                                </div>
+                                <div class="bg-white p-5 rounded-xl border border-slate-200">
+                                    <div class="flex justify-between mb-2">
+                                        <label class="font-bold text-slate-700 text-sm"
+                                            data-i18n="label_leadership">Liderança</label>
+                                        <span class="text-xs font-bold text-slate-500"
+                                            data-i18n="val_medium">Médio</span>
+                                    </div>
+                                    <input type="range" class="w-full accent-purple-500" value="60">
+                                </div>
+                                <div class="bg-white p-5 rounded-xl border border-slate-200">
+                                    <div class="flex justify-between mb-2">
+                                        <label class="font-bold text-slate-700 text-sm" data-i18n="label_craft">Capricho
+                                            / Organização</label>
+                                        <span class="text-xs font-bold text-slate-500" data-i18n="val_good">Bom</span>
+                                    </div>
+                                    <input type="range" class="w-full accent-purple-500" value="75">
+                                </div>
+                                <div class="bg-white p-5 rounded-xl border border-slate-200">
+                                    <div class="flex justify-between mb-2">
+                                        <label class="font-bold text-slate-700 text-sm"
+                                            data-i18n="label_deadlines">Entrega / Prazos</label>
+                                        <span class="text-xs font-bold text-purple-600"
+                                            data-i18n="val_punctual">Pontual</span>
+                                    </div>
+                                    <input type="range" class="w-full accent-purple-500" value="100">
+                                </div>
+                                <div class="bg-white p-5 rounded-xl border border-slate-200">
+                                    <div class="flex justify-between mb-2">
+                                        <label class="font-bold text-slate-700 text-sm"
+                                            data-i18n="label_groupwork">Trabalho em Grupo</label>
+                                        <span class="text-xs font-bold text-purple-600"
+                                            data-i18n="val_collaborative">Colaborativo</span>
+                                    </div>
+                                    <input type="range" class="w-full accent-purple-500" value="90">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Common Feedback (AI Generated) -->
+                        <div class="mt-8">
+                            <div class="flex justify-between items-center mb-3">
+                                <label class="block text-xs font-bold text-slate-500 uppercase"
+                                    data-i18n="label_feedback_pedagogical">Feedback Pedagógico
+                                    (Afetivo & Construtivo)</label>
+                                <button onclick="generateAI('feedback-area')"
+                                    class="text-xs flex items-center gap-1 font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2 py-1 rounded transition-colors"><i
+                                        data-lucide="sparkles" class="w-3 h-3"></i> <span
+                                        data-i18n="btn_generate_ia">Gerar via IA</span></button>
+                            </div>
+                            <textarea id="feedback-area"
+                                class="w-full h-32 p-4 bg-slate-50 border border-slate-200 rounded-xl resize-none focus:outline-none focus:border-violet-500 text-sm leading-relaxed"
+                                data-i18n-placeholder="placeholder_feedback_ia"
+                                placeholder="Clique em 'Gerar via IA' para criar um feedback personalizado..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Student Context (Aggregated History) -->
+                <div class="w-80 border-l border-slate-200 bg-slate-50 overflow-y-auto p-6 flex-shrink-0">
+                    <h3 class="font-bold text-slate-400 text-xs uppercase mb-6 flex items-center gap-2"><i
+                            data-lucide="history" class="w-4 h-4"></i> <span data-i18n="title_student_context">Contexto
+                            do Aluno</span></h3>
+
+                    <!-- Aggregated Tags Chart/List -->
+                    <div class="mb-8">
+                        <h4 class="font-bold text-slate-800 text-sm mb-3" data-i18n="title_tag_summary">Resumo de Tags
+                            (Bimestre)</h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="flex items-center gap-2">
+                                    <div class="w-2 h-2 rounded-full bg-green-500"></div> <span
+                                        data-i18n="tag_participative_label">Participativo</span>
+                                </span>
+                                <span class="font-bold text-slate-700">12x</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="flex items-center gap-2">
+                                    <div class="w-2 h-2 rounded-full bg-green-500"></div> <span
+                                        data-i18n="tag_ajudou_colega">Ajudou Colega</span>
+                                </span>
+                                <span class="font-bold text-slate-700">5x</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="flex items-center gap-2">
+                                    <div class="w-2 h-2 rounded-full bg-amber-500"></div> <span
+                                        data-i18n="tag_material">Sem Material</span>
+                                </span>
+                                <span class="font-bold text-slate-700">2x</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Obs Feed -->
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-sm mb-3" data-i18n="recent_obs">Observações Recentes
+                        </h4>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-white rounded-lg border border-slate-200 shadow-sm">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-[10px] font-bold text-slate-400">19/02</span>
+                                    <span class="px-1.5 py-0.5 bg-green-50 text-green-700 text-[10px] font-bold rounded"
+                                        data-i18n="tag_participative_label">Participativo</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-snug">Participou ativamente do debate sobre
+                                    Revolução Francesa.</p>
+                            </div>
+                            <div class="p-3 bg-white rounded-lg border border-slate-200 shadow-sm">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-[10px] font-bold text-slate-400">15/02</span>
+                                    <span class="px-1.5 py-0.5 bg-amber-50 text-amber-700 text-[10px] font-bold rounded"
+                                        data-i18n="tag_material">Sem
+                                        Material</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-snug">Esqueceu o livro didático pela segunda
+                                    vez.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        // === THEME & LANGUAGE LOGIC ===
+        const i18n = {
+            pt: {
+                nav_home: "Início",
+                nav_classes: "Minhas Turmas",
+                nav_agenda: "Agenda",
+                settings: "Configurações",
+                help: "Ajuda",
+                logout: "Sair",
+                section_classes: "Minhas Turmas",
+                section_agenda: "Minha Agenda",
+                add_event: "Agendar Evento",
+                daily_view: "Dia",
+                weekly_view: "Semana",
+                modal_new_event: "Novo Evento na Agenda",
+                label_subject: "Assunto / Título",
+                label_category: "Categoria do Evento",
+                type_event_cat_pais: "Reunião de Pais",
+                type_event_cat_alinha: "Alinhamento",
+                type_event_cat_conselho: "Conselho de Classe",
+                type_event_cat_planeja: "Planejamento",
+                type_event_cat_atende: "Atendimento",
+                type_event_cat_outro: "Outro",
+                label_date: "Data",
+                label_time: "Horário",
+                label_type: "Tipo / Local",
+                label_participants: "Participantes",
+                type_presential: "Presencial",
+                type_online: "Online",
+                meeting_link: "Link da Reunião",
+                auto_gen_soon: "Auto-geração em breve",
+                opt_parents: "Responsáveis",
+                opt_students: "Alunos",
+                opt_coord: "Coordenação",
+                opt_teacher: "Outro Professor",
+                cancel: "Cancelar",
+                agendar: "Agendar Evento",
+                profile_title: "Meu Perfil",
+                change_photo: "Alterar Foto",
+                label_name: "Nome Completo",
+                label_email: "E-mail",
+                label_phone: "Telefone / WhatsApp",
+                save_changes: "Salvar Alterações",
+                shift_morning: "Manhã",
+                shift_afternoon: "Tarde",
+                subject_math: "Matemática",
+                subject_geo: "Geometria",
+                label_students: "Alunos",
+                label_attendance: "Presença",
+                label_activities: "Ativ.",
+                // Attendance Keys (Synced)
+                mod_diary: "Diário de Classe",
+                mod_diary_desc: "Chamada & Observações",
+                mod_weekly: "Semanal",
+                mod_weekly_desc: "Planejamento Semanal",
+                mod_quarterly: "Trimestral",
+                mod_quarterly_desc: "Planejamento Trimestral",
+                mod_assessment: "Avaliações",
+                mod_assessment_desc: "Notas & Evidências",
+                general_occurrences: "Ocorrências Gerais da Turma",
+                visible_coord: "Visível para Coordenação",
+                placeholder_general_obs: "Digite aqui ocorrências gerais...",
+                saved: "Salvo",
+                header_student: "Aluno",
+                header_frequency: "Frequência",
+                header_observations: "Observações",
+                btn_present: "Presente",
+                btn_absent: "Ausente",
+                tag_participativo: "Participativo",
+                tag_material: "Sem Material",
+                global_presence: "Presença Global",
+                mod_weekly_title: "Planejamento Semanal",
+                label_themes: "Temas / Conteúdos",
+                label_what_teach: "O QUE Ensinar",
+                placeholder_themes: "Ex: Equação de 2º Grau...",
+                label_skills: "Habilidades / Competências",
+                label_why_teach: "PARA QUE Ensinar",
+                placeholder_skills: "Ex: EF08MA09...",
+                suggested_themes: "Temas Sugeridos:",
+                suggested_skills: "Habilidades Sugeridas (BNCC):",
+                lesson_details: "Detalhamento da Aula",
+                learning_objectives: "Objetivos de Aprendizagem",
+                btn_understand: "Compreender",
+                btn_analyze: "Analisar",
+                btn_solve: "Resolver",
+                placeholder_obj: "O que o aluno será capaz de fazer...",
+                meth_eval: "Metodologia de Avaliação",
+                btn_obs: "Observação",
+                btn_quiz: "Quiz",
+                btn_exercises: "Exercícios",
+                placeholder_meth: "Como você verificará o aprendizado?",
+                logistics_resources: "Logística & Recursos",
+                differentiated_space: "Espaço Diferenciado",
+                space_standard: "Sala Padrão",
+                space_lab: "Lab. Informática",
+                space_library: "Biblioteca",
+                space_outdoor: "Pátio / Externo",
+                special_resources: "Recursos Especiais",
+                btn_projector: "Projetor",
+                btn_chromebooks: "Chromebooks",
+                btn_material: "Material",
+                placeholder_res: "Materiais extras?",
+                btn_save_draft: "Salvar Rascunho",
+                btn_finish_plan: "Finalizar Planejamento",
+                quarterly_goals: "Objetivos do Trimestre",
+                btn_add_goal: "Adicionar Meta",
+                new_assessment: "Nova Avaliação",
+                status_completed: "Concluída",
+                status_in_progress: "Em Andamento",
+                exam_algebra: "Prova Mensal - Álgebra",
+                group_work: "Trabalho em Grupo",
+                view_grades: "Ver Notas",
+                corrected: "Corrigido",
+                student_profile: "Perfil do Aluno",
+                recent_obs: "Observações Recentes",
+                academic_performance: "Desempenho Acadêmico",
+                pedagogical_history: "Histórico Pedagógico",
+                behaviors: "Comportamentos",
+                label_presences: "Presenças",
+                label_absences: "Faltas",
+                engagement_behavior: "Engajamento & Comportamento",
+                important_milestones: "Marcos Importantes",
+
+                // NEW KEYS FOR 100% COVERAGE
+                label_attendance_pct: "92% Presença",
+                label_next_class_thu: "Próxima aula: Quinta",
+                label_next_class_fri: "Próxima aula: Sexta",
+                class_8b: "8º Ano B",
+                class_9a: "9º Ano A",
+                class_7c: "7º Ano C",
+                label_today: "Hoje",
+                curr_date: "22 de Dezembro",
+                label_free_time: "Tempo Livre Hoje",
+                val_free_time: "3h 40min",
+                label_room_12: "Sala 12",
+                label_room_08: "Sala 08",
+                label_room_05: "Sala 05",
+                label_session_1: "AULA 1",
+                label_session_2: "AULA 2",
+                label_session_4: "AULA 4",
+                label_break: "Intervalo",
+                label_planning_context: "7º C em Ed. Física",
+                label_lunch: "Almoço",
+                label_meeting_parents: "Reunião de Pais",
+                label_meeting_parents_desc: "Responsáveis: João Silva (9º A)",
+                label_tutoring: "Reforço",
+                label_library_short: "Biblio",
+                label_extra: "EXTRA",
+                day_mon: "Segunda",
+                day_tue: "Terça",
+                day_wed: "Quarta",
+                day_thu: "Quinta",
+                day_fri: "Sexta",
+                label_free: "Livre",
+
+                goal_algebra: "Domínio da Álgebra Básica",
+                goal_problems: "Interpretação de Problemas",
+                month_feb: "FEV",
+                month_mar: "MAR",
+                milestone_partial_exam: "Prova Parcial",
+                milestone_partial_desc: "Capítulos 1 e 2",
+                milestone_delivery: "Entrega do Trabalho",
+                milestone_delivery_desc: "Em Grupo - Geometria",
+                assess_meta_algebra: "Realizada em 10/02 • Peso 2.0",
+                assess_meta_group: "Entrega: 25/02 • Peso 1.5",
+                label_corrected_pct: "45% Corrigido",
+                title_correction: "Correção da Prova",
+                btn_print: "Imprimir Prova",
+                header_qst: "Qst",
+                header_key: "Gabarito",
+                header_student_ans: "Aluno",
+                header_skill: "Habilidade / Competência",
+                skill_algebra_01: "EF08MA03 - Resolver problemas de contagem",
+                skill_algebra_02: "EF08MA04 - Calcular porcentagens",
+                skill_algebra_03: "EF08MA01 - Notação científica",
+                distractor_analysis: "Análise de Distratores",
+                distractor_insight: "O erro na Q2 (A) indica dificuldade em interpretar frações como porcentagem.",
+                partial_grade: "Nota Parcial",
+                label_behavior: "Comportamento",
+                label_engagement: "Engajamento / Participação",
+                label_leadership: "Liderança",
+                label_craft: "Capricho / Organização",
+                label_deadlines: "Entrega / Prazos",
+                label_groupwork: "Trabalho em Grupo",
+                val_exemplary: "Exemplar",
+                val_high: "Alto",
+                val_medium: "Médio",
+                val_good: "Bom",
+                val_punctual: "Pontual",
+                val_collaborative: "Colaborativo",
+                label_feedback_pedagogical: "Feedback Pedagógico (Afetivo & Construtivo)",
+                btn_generate_ia: "Gerar via IA",
+                placeholder_feedback_ia: "Clique em 'Gerar via IA' para criar um feedback personalizado...",
+                title_student_context: "Contexto do Aluno",
+                title_tag_summary: "Resumo de Tags (Trimestre)",
+                tag_participative_label: "Participativo",
+                label_id: "ID",
+                label_participation: "Participação",
+                label_behavior_avg: "Média Comp.",
+                label_tasks: "Tarefas em Sala",
+                label_collab: "Colaboração",
+                label_punctuality: "Pontualidade",
+                tag_ajudou_colega: "Ajudou Colega",
+                obs_proactive_desc: "Demonstrou muita proatividade durante a resolução dos exercícios em grupo.",
+                obs_no_material_desc: "Veio sem o livro didático, mas acompanhou com o colega.",
+                label_guardians: "Responsáveis (Emergência)",
+                label_mother: "Mãe",
+                label_father: "Pai",
+                label_principal: "Principal",
+                label_secondary: "Secundário",
+                label_health_medication: "Saúde & Medicação",
+                label_administered_school: "Administrado na Escola?",
+                label_yes: "SIM",
+                label_no: "NÃO",
+                label_pedagogical_strategies: "Estratégias Pedagógicas (PDI)",
+                label_summary_diagnosis: "Diagnóstico Resumido",
+                label_individual_obs: "Observação Individual",
+                label_text_note: "Nota de Texto",
+                placeholder_obs_today: "Descreva o comportamento ou observação de hoje...",
+                btn_save_obs: "Salvar Observação",
+                label_class_occurrences: "Ocorrências Gerais da Turma",
+                placeholder_class_occurrences: "Registre aqui ocorrências que afetam a turma toda...",
+                btn_save_record: "Salvar Registro",
+                tag_distracted: "Distraído",
+                tag_excessive_talk: "Conversa Excessiva",
+                tag_cellphone: "Uso de Celular",
+                pdi_seat: "Assento Preferencial",
+                pdi_time: "Tempo Estendido",
+                pdi_tasks: "Quebra de Tarefas",
+                pdi_break: "Pausa Ativa",
+                pdi_reading: "Leitura",
+                pdi_visual: "Recursos Visuais",
+                label_neuropediatrician: "Neuropediatra",
+                diagnosis_bruno: "Aluno com TDAH combinado e dislexia leve. Processamento fonológico lento, mas alta criatividade e inteligência espacial. Responde bem a estímulos visuais e reforço positivo imediato.",
+                pdi_seat_desc: "Primeira fila, longe da porta.",
+                pdi_time_desc: "+25% em avaliações escritas.",
+                pdi_tasks_desc: "Dividir enunciados complexos.",
+                pdi_break_desc: "Permitir saída rápida (2min) se agitado.",
+                pdi_reading_desc: "Não forçar leitura em voz alta sem aviso prévio.",
+                pdi_visual_desc: "Permitir uso de mapas mentais.",
+                label_doctor: "Médico:",
+                label_status_pending: "Pendente",
+                medication_note_bruno: "Tomar às 13:00 (Após almoço)",
+                label_type_info: "TIPO:",
+                label_attendance_short: "Presença",
+                btn_type_objective: "Objetiva",
+                btn_type_holistic: "Holística (Comportamental)",
+                btn_preview_report: "Pré-visualizar Boletim",
+                btn_save_grades: "Salvar Notas",
+                search_placeholder: "Buscar aluno...",
+                ai_feedback_demo: "Ana, parabéns pelo seu engajamento incrível nas aulas! Percebi que você tem uma liderança natural nos trabalhos em grupo. Na prova, vimos que você domina a notação científica, mas vamos praticar juntos um pouco mais sobre porcentagens, ok? Sei que você consegue dominar isso rapidinho. Continue com esse capricho no caderno!"
+            },
+            en: {
+                nav_home: "Home",
+                nav_classes: "My Classes",
+                nav_agenda: "Agenda",
+                settings: "Settings",
+                help: "Help",
+                logout: "Logout",
+                section_classes: "My Classes",
+                section_agenda: "My Agenda",
+                add_event: "Schedule Event",
+                daily_view: "Day",
+                weekly_view: "Week",
+                modal_new_event: "New Event on Agenda",
+                label_subject: "Subject / Title",
+                label_category: "Event Category",
+                type_event_cat_pais: "Parent Meeting",
+                type_event_cat_alinha: "Alignment",
+                type_event_cat_conselho: "Class Council",
+                type_event_cat_planeja: "Planning",
+                type_event_cat_atende: "Meeting",
+                type_event_cat_outro: "Other",
+                label_date: "Date",
+                label_time: "Time",
+                label_type: "Type / Location",
+                label_participants: "Participants",
+                type_presential: "Presential",
+                type_online: "Online",
+                meeting_link: "Meeting Link",
+                auto_gen_soon: "Auto-gen soon",
+                opt_parents: "Parents",
+                opt_students: "Students",
+                opt_coord: "Coordination",
+                opt_teacher: "Other Teacher",
+                cancel: "Cancel",
+                agendar: "Schedule Event",
+                profile_title: "My Profile",
+                change_photo: "Change Photo",
+                label_name: "Full Name",
+                label_email: "E-mail",
+                label_phone: "Phone / WhatsApp",
+                save_changes: "Save Changes",
+                shift_morning: "Morning",
+                shift_afternoon: "Afternoon",
+                subject_math: "Math",
+                subject_geo: "Geometry",
+                label_students: "Students",
+                label_attendance: "Attendance",
+                label_activities: "Activ.",
+                // Attendance Keys (Synced)
+                mod_diary: "Class Diary",
+                mod_diary_desc: "Attendance & Notes",
+                mod_weekly: "Weekly",
+                mod_weekly_desc: "Weekly Planning",
+                mod_quarterly: "Quarterly",
+                mod_quarterly_desc: "Quarterly Planning",
+                mod_assessment: "Assessments",
+                mod_assessment_desc: "Grades & Evidence",
+                general_occurrences: "Class General Occurrences",
+                visible_coord: "Visible to Coordinators",
+                placeholder_general_obs: "Type general occurrences here...",
+                saved: "Saved",
+                header_student: "Student",
+                header_frequency: "Attendance",
+                header_observations: "Observations",
+                btn_present: "Present",
+                btn_absent: "Absent",
+                tag_participativo: "Participative",
+                tag_material: "No Material",
+                global_presence: "Global Attendance",
+                mod_weekly_title: "Weekly Planning",
+                label_themes: "Themes / Content",
+                label_what_teach: "WHAT to Teach",
+                placeholder_themes: "E.g.: Quadratic Equations...",
+                label_skills: "Skills / Competencies",
+                label_why_teach: "WHY to Teach",
+                placeholder_skills: "E.g.: EF08MA09...",
+                suggested_themes: "Suggested Themes:",
+                suggested_skills: "Suggested Skills (BNCC):",
+                lesson_details: "Lesson Details",
+                learning_objectives: "Learning Objectives",
+                btn_understand: "Understand",
+                btn_analyze: "Analyze",
+                btn_solve: "Solve",
+                placeholder_obj: "What will the student be able to do...",
+                meth_eval: "Assessment Methodology",
+                btn_obs: "Observation",
+                btn_quiz: "Quiz",
+                btn_exercises: "Exercises",
+                placeholder_meth: "How will you verify learning?",
+                logistics_resources: "Logistics & Resources",
+                differentiated_space: "Differentiated Space",
+                space_standard: "Standard Room",
+                space_lab: "Computer Lab",
+                space_library: "Library",
+                space_outdoor: "Courtyard / Outdoor",
+                special_resources: "Special Resources",
+                btn_projector: "Projector",
+                btn_chromebooks: "Chromebooks",
+                btn_material: "Material",
+                placeholder_res: "Extra materials?",
+                btn_save_draft: "Save Draft",
+                btn_finish_plan: "Finish Planning",
+                quarterly_goals: "Quarterly Goals",
+                btn_add_goal: "Add Goal",
+                new_assessment: "New Assessment",
+                status_completed: "Completed",
+                status_in_progress: "In Progress",
+                exam_algebra: "Monthly Exam - Algebra",
+                group_work: "Group Work",
+                view_grades: "View Grades",
+                corrected: "Corrected",
+                student_profile: "Student Profile",
+                recent_obs: "Recent Observations",
+                academic_performance: "Academic Performance",
+                pedagogical_history: "Pedagogical History",
+                behaviors: "Behaviors",
+                label_presences: "Presences",
+                label_absences: "Absences",
+                engagement_behavior: "Engagement & Behavior",
+                important_milestones: "Important Milestones",
+
+                // NEW KEYS FOR 100% COVERAGE
+                label_attendance_pct: "92% Attendance",
+                label_next_class_thu: "Next class: Thursday",
+                label_next_class_fri: "Next class: Friday",
+                class_8b: "8th Grade B",
+                class_9a: "9th Grade A",
+                class_7c: "7th Grade C",
+                label_today: "Today",
+                curr_date: "December 22nd",
+                label_free_time: "Free Time Today",
+                val_free_time: "3h 40min",
+                label_room_12: "Room 12",
+                label_room_08: "Room 08",
+                label_room_05: "Room 05",
+                label_session_1: "CLASS 1",
+                label_session_2: "CLASS 2",
+                label_session_4: "CLASS 4",
+                label_break: "Break",
+                label_planning_context: "7th C in Phys. Ed.",
+                label_lunch: "Lunch",
+                label_meeting_parents: "Parent-Teacher Meeting",
+                label_meeting_parents_desc: "Guardians: João Silva (9th A)",
+                label_tutoring: "Tutoring",
+                label_library_short: "Lib",
+                label_extra: "EXTRA",
+                day_mon: "Monday",
+                day_tue: "Tuesday",
+                day_wed: "Wednesday",
+                day_thu: "Thursday",
+                day_fri: "Friday",
+                label_free: "Free",
+
+                goal_algebra: "Basic Algebra Mastery",
+                goal_problems: "Problem Interpretation",
+                month_feb: "FEB",
+                month_mar: "MAR",
+                milestone_partial_exam: "Partial Exam",
+                milestone_partial_desc: "Chapters 1 and 2",
+                milestone_delivery: "Project Delivery",
+                milestone_delivery_desc: "Group Work - Geometry",
+                assess_meta_algebra: "Conducted on 02/10 • Weight 2.0",
+                assess_meta_group: "Due: 02/25 • Weight 1.5",
+                label_corrected_pct: "45% Corrected",
+                title_correction: "Exam Correction",
+                btn_print: "Print Exam",
+                header_qst: "Qst",
+                header_key: "Key",
+                header_student_ans: "Student",
+                header_skill: "Skill / Competence",
+                skill_algebra_01: "EF08MA03 - Solve counting problems",
+                skill_algebra_02: "EF08MA04 - Calculate percentages",
+                skill_algebra_03: "EF08MA01 - Scientific notation",
+                distractor_analysis: "Distractor Analysis",
+                distractor_insight: "The error in Q2 (A) indicates difficulty in interpreting fractions as percentages.",
+                partial_grade: "Partial Grade",
+                label_behavior: "Behavior",
+                label_engagement: "Engagement / Participation",
+                label_leadership: "Leadership",
+                label_craft: "Craftsmanship / Organization",
+                label_deadlines: "Delivery / Deadlines",
+                label_groupwork: "Group Work",
+                val_exemplary: "Exemplary",
+                val_high: "High",
+                val_medium: "Medium",
+                val_good: "Good",
+                val_punctual: "Punctual",
+                val_collaborative: "Collaborative",
+                label_feedback_pedagogical: "Pedagogical Feedback (Affective & Constructive)",
+                btn_generate_ia: "Generate via AI",
+                placeholder_feedback_ia: "Click on 'Generate via AI' to create a personalized feedback...",
+                title_student_context: "Student Context",
+                title_tag_summary: "Tag Summary (Term)",
+                tag_participative_label: "Participative",
+                label_id: "ID",
+                label_participation: "Participation",
+                label_behavior_avg: "Behavior Avg.",
+                label_tasks: "Classroom Tasks",
+                label_collab: "Collaboration",
+                label_punctuality: "Punctuality",
+                tag_ajudou_colega: "Helped Peer",
+                obs_proactive_desc: "Showed great proactivity during group exercise resolution.",
+                obs_no_material_desc: "Came without the textbook, but followed along with a peer.",
+                label_guardians: "Guardians (Emergency)",
+                label_mother: "Mother",
+                label_father: "Father",
+                label_principal: "Primary",
+                label_secondary: "Secondary",
+                label_health_medication: "Health & Medication",
+                label_administered_school: "Administered at School?",
+                label_yes: "YES",
+                label_no: "NO",
+                label_pedagogical_strategies: "Pedagogical Strategies (IEP)",
+                label_summary_diagnosis: "Summary Diagnosis",
+                label_individual_obs: "Individual Observation",
+                label_text_note: "Text Note",
+                placeholder_obs_today: "Describe today's behavior or observation...",
+                btn_save_obs: "Save Observation",
+                label_class_occurrences: "General Class Occurrences",
+                placeholder_class_occurrences: "Record occurrences that affect the whole class here...",
+                btn_save_record: "Save Record",
+                tag_distracted: "Distracted",
+                tag_excessive_talk: "Excessive Talk",
+                tag_cellphone: "Cellphone Use",
+                pdi_seat: "Preferential Seating",
+                pdi_time: "Extended Time",
+                pdi_tasks: "Task Breakdown",
+                pdi_break: "Active Break",
+                pdi_reading: "Reading",
+                pdi_visual: "Visual Aids",
+                label_neuropediatrician: "Neuropediatrician",
+                diagnosis_bruno: "Student with combined ADHD and mild dyslexia. Slow phonological processing, but high creativity and spatial intelligence. Responds well to visual stimuli and immediate positive reinforcement.",
+                pdi_seat_desc: "First row, away from the door.",
+                pdi_time_desc: "+25% on written assessments.",
+                pdi_tasks_desc: "Break down complex instructions.",
+                pdi_break_desc: "Allow quick breaks (2min) if agitated.",
+                pdi_reading_desc: "Do not force reading aloud without prior notice.",
+                pdi_visual_desc: "Allow use of mind maps.",
+                label_doctor: "Doctor:",
+                label_status_pending: "Pending",
+                medication_note_bruno: "Take at 1:00 PM (After lunch)",
+                label_type_info: "TYPE:",
+                label_attendance_short: "Attendance",
+                btn_type_objective: "Objective",
+                btn_type_holistic: "Holistic (Behavioral)",
+                btn_preview_report: "Preview Report Card",
+                btn_save_grades: "Save Grades",
+                search_placeholder: "Search student...",
+                ai_feedback_demo: "Ana, congratulations on your incredible engagement in class! I noticed you have a natural leadership in group work. In the exam, we saw that you master scientific notation, but let's practice percentages together a bit more, okay? I know you can master this quickly. Keep up with that great work in your notebook!"
+            }
+        };
+
+        function translateUI() {
+            const lang = localStorage.getItem('lang') || 'pt';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang] && i18n[lang][key]) {
+                    el.textContent = i18n[lang][key];
+                }
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (i18n[lang] && i18n[lang][key]) {
+                    el.placeholder = i18n[lang][key];
+                }
+            });
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            body.classList.toggle('dark');
+            const isDark = body.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+
+            const themeIcon = document.getElementById('theme-icon');
+            if (themeIcon) {
+                themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+                lucide.createIcons();
+            }
+        }
+
+        function setLanguage(lang) {
+            localStorage.setItem('lang', lang);
+            const ptBtn = document.getElementById('lang-pt');
+            const enBtn = document.getElementById('lang-en');
+            if (ptBtn && enBtn) {
+                if (lang === 'pt') {
+                    ptBtn.className = "px-3 py-1.5 text-[10px] font-bold bg-[#7928CA] text-white";
+                    enBtn.className = "px-3 py-1.5 text-[10px] font-bold bg-[var(--bg-card)] text-[var(--text-secondary)]";
+                } else {
+                    enBtn.className = "px-3 py-1.5 text-[10px] font-bold bg-[#7928CA] text-white";
+                    ptBtn.className = "px-3 py-1.5 text-[10px] font-bold bg-[var(--bg-card)] text-[var(--text-secondary)]";
+                }
+            }
+
+            translateUI();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark');
+                const themeIcon = document.getElementById('theme-icon');
+                if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+            }
+            const savedLang = localStorage.getItem('lang') || 'pt';
+            setLanguage(savedLang);
+            lucide.createIcons();
+        });
+
+        const STUDENTS = [
+            { id: 1, name: "Ana Beatriz Rocha", neuro: false, status: 'P', cam: '0% 0%', dailyObs: '', dailyTags: [] },
+            { id: 2, name: "Bruno Souza", neuro: true, status: 'P', cam: '50% 0%', dailyObs: '', dailyTags: [] },
+            { id: 3, name: "Carlos Eduardo Lima", neuro: false, status: 'P', cam: '100% 0%', dailyObs: '', dailyTags: [] },
+            { id: 4, name: "Eduardo Mello", neuro: true, status: 'P', cam: '50% 100%', dailyObs: '', dailyTags: [] },
+            { id: 5, name: "Gabriel Santos", neuro: false, status: 'P', cam: '0% 100%', dailyObs: '', dailyTags: [] },
+        ];
+
+        let activeStudentId = null;
+
+        function renderStudents() {
+            const container = document.getElementById('students-container');
+            const lang = localStorage.getItem('lang') || 'pt';
+            container.innerHTML = STUDENTS.map(s => {
+                const statusBtn = s.status === 'P'
+                    ? `<button onclick="toggleStatus(${s.id})"
+        class="w-24 py-1.5 bg-emerald-600 text-white shadow-md rounded-lg text-xs font-bold hover:bg-emerald-700 transition-all active:scale-95"
+        data-i18n="btn_present">${i18n[lang].btn_present}</button>`
+                    : `<button onclick="toggleStatus(${s.id})"
+        class="w-24 py-1.5 bg-rose-600 text-white shadow-md rounded-lg text-xs font-bold hover:bg-rose-700 transition-all active:scale-95"
+        data-i18n="btn_absent">${i18n[lang].btn_absent}</button>`;
+
+                const hasObs = s.dailyObs.length > 0 || s.dailyTags.length > 0;
+                const eyeClass = hasObs
+                    ? 'text-violet-600 bg-violet-50 dark:bg-violet-900/30 border-violet-200 dark:border-violet-900/50'
+                    : 'text-[var(--text-secondary)] hover:text-violet-600 hover:bg-[var(--bg-body)] border-transparent';
+
+                return `
+    <div class="flex items-center px-6 py-4 hover:bg-[var(--bg-body)] transition-colors group">
+        <div class="w-12 h-12 rounded-full border-2 border-[var(--bg-card)] shadow-sm avatar-sprite flex-shrink-0"
+            style="background-position: ${s.cam}"></div>
+        <div class="flex-1 pl-4">
+            <div class="flex items-center gap-2">
+                <button onclick="openProfile(${s.id}, '${s.name}', '${s.cam}')"
+                    class="font-bold text-[var(--text-main)] hover:text-violet-600 hover:underline text-sm">${s.name}</button>
+                ${s.neuro ? `<button onclick="openNeuro()"
+                    class="w-6 h-6 rounded-full bg-indigo-600 text-white shadow-sm flex items-center justify-center hover:bg-indigo-700 transition-colors"><i
+                        data-lucide="infinity" class="w-3.5 h-3.5"></i></button>` : ''}
+            </div>
+            ${s.dailyTags.length > 0 ? `<div class="flex gap-1 mt-1">${s.dailyTags.map(tKey => `<span
+                    class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 text-[9px] font-bold text-slate-600 dark:text-slate-400 rounded border border-slate-200 dark:border-slate-700">${i18n[lang][tKey] || tKey}</span>`).join('')}
+            </div>` : ''}
+        </div>
+        <div class="w-32 flex justify-center">${statusBtn}</div>
+        <div class="w-32 flex justify-center">
+            <button onclick="openObsModal(${s.id})" class="p-2 rounded-lg transition-colors border ${eyeClass}">
+                <i data-lucide="eye" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+    `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function toggleStatus(id) {
+            const s = STUDENTS.find(x => x.id === id);
+            s.status = s.status === 'P' ? 'A' : 'P';
+            renderStudents();
+        }
+
+        // NAVIGATION
+        function switchModule(modId) {
+            document.querySelectorAll('.module-card').forEach(el => {
+                el.classList.remove('module-active');
+                if (el.id === 'mod-' + modId) el.classList.add('module-active');
+            });
+            ['diario', 'semanal', 'trimestral', 'avaliacoes'].forEach(v => {
+                const el = document.getElementById('view-' + v);
+                if (v === modId) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+        }
+
+        // MODALS
+        function openProfile(id, name, cam) {
+            document.getElementById('prof-name').innerText = name;
+            document.getElementById('prof-avatar').style.backgroundPosition = cam;
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+        function openNeuro() { document.getElementById('neuro-modal').classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // General Obs - Inline Version (Speed)
+        function saveGeneralObsInline() {
+            // Mock Save
+            const val = document.getElementById('general-obs-input').value;
+            if (val.trim() !== "") {
+                const toast = document.getElementById('general-obs-saved');
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 2000);
+            }
+        }
+        function openGeneralObs() { /* Deprecated but kept to avoid errors if button remains */
+            document.getElementById('general-obs-input').focus();
+        }
+
+        // Assessment Logic
+        function openAssessment(id) {
+            document.getElementById('assessment-modal').classList.remove('hidden');
+            renderAssessmentStudents();
+            setAssessmentType('objective'); // default
+        }
+
+        function renderAssessmentStudents() {
+            const container = document.getElementById('assessment-student-list');
+            container.innerHTML = STUDENTS.map(s => `
+    <button onclick="loadGrading(${s.id})"
+        class="w-full text-left p-4 hover:bg-white transition-colors flex items-center gap-3 border-l-4 ${activeStudentId === s.id ? 'border-violet-500 bg-white shadow-sm' : 'border-transparent opacity-70'}">
+        <div class="w-8 h-8 rounded-full border border-slate-200 avatar-sprite" style="background-position: ${s.cam}">
+        </div>
+        <div>
+            <p class="text-sm font-bold text-slate-800">${s.name}</p>
+            <p class="text-[10px] text-slate-400 font-bold" data-i18n="label_status_pending">${i18n[localStorage.getItem('lang') || 'pt'].label_status_pending}</p>
+        </div>
+    </button>
+    `).join('');
+        }
+
+        function loadGrading(id) {
+            activeStudentId = id;
+            const s = STUDENTS.find(x => x.id === id);
+            document.getElementById('grad-name').innerText = s.name;
+            document.getElementById('grad-avatar').style.backgroundPosition = s.cam;
+            renderAssessmentStudents(); // refresh visual active state
+        }
+
+        function setAssessmentType(type) {
+            const btnObj = document.getElementById('btn-type-obj');
+            const btnHol = document.getElementById('btn-type-hol');
+            const divObj = document.getElementById('grading-objective');
+            const divHol = document.getElementById('grading-holistic');
+
+            if (type === 'objective') {
+                btnObj.classList.remove('text-slate-500', 'bg-transparent');
+                btnObj.classList.add('bg-white', 'text-slate-800', 'shadow-sm');
+
+                btnHol.classList.remove('bg-white', 'text-slate-800', 'shadow-sm');
+                btnHol.classList.add('text-slate-500', 'bg-transparent');
+
+                divObj.classList.remove('hidden');
+                divHol.classList.add('hidden');
+            } else {
+                btnHol.classList.remove('text-slate-500', 'bg-transparent');
+                btnHol.classList.add('bg-white', 'text-slate-800', 'shadow-sm');
+
+                btnObj.classList.remove('bg-white', 'text-slate-800', 'shadow-sm');
+                btnObj.classList.add('text-slate-500', 'bg-transparent');
+
+                divHol.classList.remove('hidden');
+                divObj.classList.add('hidden');
+            }
+        }
+
+        // Helper to add text from Smart Chips
+        function addText(id, text) {
+            const el = document.getElementById(id);
+            if (el) {
+                if (el.value.length > 0 && !el.value.endsWith(' ')) el.value += ' ';
+                el.value += text;
+                el.focus();
+            }
+        }
+
+        function generateAI(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const lang = localStorage.getItem('lang') || 'pt';
+            el.value = i18n[lang].ai_feedback_demo;
+        }
+
+        // === INDIVIDUAL OBS (MODAL VERSION) ===
+        function openObsModal(id) {
+            activeStudentId = id;
+            const s = STUDENTS.find(x => x.id === id);
+
+            document.getElementById('obs-modal-student-name').innerText = s.name;
+            document.getElementById('obs-textarea-modal').value = s.dailyObs || '';
+
+            // Visual toggle check
+            document.querySelectorAll('.obs-tag').forEach(b => {
+                const tag = b.innerText;
+                b.classList.remove('ring-2', 'ring-violet-400', 'bg-violet-50', 'text-violet-700', 'border-violet-200');
+                b.classList.add('bg-slate-50', 'text-slate-600', 'border-slate-200'); // reset
+
+                if (s.dailyTags.includes(tag)) {
+                    b.classList.remove('bg-slate-50', 'text-slate-600', 'border-slate-200');
+                    b.classList.add('ring-2', 'ring-violet-400', 'bg-violet-50', 'text-violet-700', 'border-violet-200');
+                }
+            });
+
+            document.getElementById('individual-obs-modal').classList.remove('hidden');
+        }
+
+        function saveObsFromModal() {
+            if (activeStudentId) {
+                const s = STUDENTS.find(x => x.id === activeStudentId);
+                s.dailyObs = document.getElementById('obs-textarea-modal').value;
+                renderStudents();
+                closeModal('individual-obs-modal');
+            }
+        }
+
+        function addTagToObs(tagKey) {
+            if (activeStudentId) {
+                const s = STUDENTS.find(x => x.id === activeStudentId);
+                if (!s.dailyTags.includes(tagKey)) s.dailyTags.push(tagKey);
+                else s.dailyTags = s.dailyTags.filter(t => t !== tagKey); // toggle
+
+                openObsModal(activeStudentId);
+            }
+        }
+
+        // === BI-DIRECTIONAL PLANNING AI ===
+
+        const MOCK_SKILLS = [
+            "EF08MA09 - Resolver sistemas de equações",
+            "EF08MA02 - Resolver problemas com potências",
+            "Pensamento Crítico - Análise de Dados",
+            "Colaboração - Trabalho em Grupo"
+        ];
+
+        const MOCK_THEMES = [
+            "Equações de 2º Grau",
+            "Sistemas Lineares",
+            "Juros Simples e Compostos",
+            "Estatística Básica"
+        ];
+
+        let typingTimer;
+        function simulateAiSuggest(source) {
+            clearTimeout(typingTimer);
+            const loading = source === 'theme' ? 'loading-skills' : 'loading-themes';
+            const outputArea = source === 'theme' ? 'suggested-skills-area' : 'suggested-themes-area';
+
+            document.getElementById(loading).classList.remove('hidden');
+
+            typingTimer = setTimeout(() => {
+                document.getElementById(loading).classList.add('hidden');
+                document.getElementById(outputArea).classList.remove('hidden');
+
+                const container = source === 'theme' ? document.getElementById('skills-chips') :
+                    document.getElementById('themes-chips');
+                const suggestions = source === 'theme' ? MOCK_SKILLS : MOCK_THEMES;
+
+                container.innerHTML = suggestions.map(txt => `
+    <button onclick="toggleChip(this, '${source === 'theme' ? 'skill' : 'theme'}')"
+        class="px-3 py-1 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-600 hover:border-purple-400 hover:text-purple-600 transition-colors flex items-center gap-1">
+        <i data-lucide="plus" class="w-3 h-3"></i> ${txt}
+    </button>
+    `).join('');
+                lucide.createIcons();
+
+            }, 800); // 800ms fake delay
+        }
+
+        function toggleChip(btn, type) {
+            btn.classList.toggle('bg-purple-50');
+            btn.classList.toggle('border-purple-400');
+            btn.classList.toggle('text-purple-600');
+
+            // Append to input
+            const inputId = type === 'skill' ? 'plan-skill-input' : 'plan-theme-input';
+            const input = document.getElementById(inputId);
+            const val = btn.innerText;
+            if (!input.value.includes(val)) {
+                input.value += (input.value ? '\n- ' : '- ') + val;
+            }
+        }
+
+        // === CLICK OUTSIDE TO CLOSE ===
+        window.onclick = function (event) {
+            const modals = ['profile-modal', 'neuro-modal', 'individual-obs-modal', 'general-obs-modal', 'assessment-modal'];
+            modals.forEach(id => {
+                const modal = document.getElementById(id);
+                if (event.target == modal) {
+                    closeModal(id);
+                }
+            });
+        }
+
+        renderStudents();
+        // Removed Popover specific listener
+    </script>
+</body>
+
+</html>

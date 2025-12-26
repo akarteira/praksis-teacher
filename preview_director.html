@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>praKsis Director (Prototype)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        titanium: { 800: "#1A1E26", 900: "#0F172A" },
+                        karteira: { orange: "#FF5921", neon: "#FF7A4D" },
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0F172A;
+            color: white;
+        }
+
+        /* Dark Mode Default */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen grid grid-cols-[240px_1fr]">
+
+    <!-- Sidebar -->
+    <aside class="border-r border-white/5 p-6 flex flex-col">
+        <h1
+            class="text-2xl font-bold tracking-tighter mb-10 bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-500">
+            praKsis</h1>
+
+        <nav class="space-y-2 flex-1">
+            <a href="#"
+                class="flex items-center gap-3 px-4 py-3 bg-white/10 text-white rounded-lg font-medium border border-white/5">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 text-karteira-orange"></i>
+                Visão Geral
+            </a>
+            <a href="#"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:bg-white/5 rounded-lg transition-colors">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+                Financeiro
+            </a>
+            <a href="#"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:bg-white/5 rounded-lg transition-colors">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                Retenção
+            </a>
+            <a href="#"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:bg-white/5 rounded-lg transition-colors">
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+                Infraestrutura
+            </a>
+        </nav>
+
+        <div class="glass-panel p-4 rounded-xl">
+            <h4 class="text-xs font-bold text-gray-500 uppercase mb-2">System Status</h4>
+            <div class="flex items-center gap-2 text-sm text-green-400">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                AI Workers Online
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="p-8 overflow-y-auto">
+
+        <header class="flex justify-between items-end mb-8">
+            <div>
+                <h2 class="text-3xl font-bold">Colégio Futuro - Unidade Jardins</h2>
+                <p class="text-gray-400 mt-1">Atualizado em Tempo Real • 15:42</p>
+            </div>
+
+            <button
+                class="bg-karteira-orange hover:bg-karteira-neon text-white px-6 py-3 rounded-lg font-bold shadow-lg shadow-orange-900/20 flex items-center gap-2 transition-all">
+                <i data-lucide="download" class="w-4 h-4"></i> Exportar Relatório Executivo
+            </button>
+        </header>
+
+        <!-- KPI Grid -->
+        <div class="grid grid-cols-4 gap-6 mb-8">
+            <!-- Health Score -->
+            <div class="glass-panel p-6 rounded-2xl relative overflow-hidden group hover:bg-white/5 transition-colors">
+                <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <i data-lucide="activity" class="w-24 h-24"></i>
+                </div>
+                <h3 class="text-sm font-medium text-gray-400 mb-2">School Health Score</h3>
+                <div class="text-4xl font-bold text-white mb-1">94.2</div>
+                <div class="text-sm text-green-400 flex items-center gap-1">
+                    <i data-lucide="trending-up" class="w-3 h-3"></i> +2.4% vs mês passado
+                </div>
+            </div>
+
+            <!-- MRR (Finance) -->
+            <div class="glass-panel p-6 rounded-2xl relative overflow-hidden">
+                <h3 class="text-sm font-medium text-gray-400 mb-2">Receita Mensal (MRR)</h3>
+                <div class="text-4xl font-bold text-white mb-1">R$ 1.2M</div>
+                <div class="text-sm text-red-400 flex items-center gap-1">
+                    <i data-lucide="trending-down" class="w-3 h-3"></i> -0.5% (Inadimplência)
+                </div>
+            </div>
+
+            <!-- Churn Risk -->
+            <div class="glass-panel p-6 rounded-2xl relative overflow-hidden border-orange-500/30">
+                <h3 class="text-sm font-medium text-gray-400 mb-2">Alunos em Risco</h3>
+                <div class="text-4xl font-bold text-karteira-orange mb-1">12</div>
+                <div class="text-sm text-gray-400">
+                    Revenue at Risk: R$ 42k/mês
+                </div>
+            </div>
+
+            <!-- Attendance -->
+            <div class="glass-panel p-6 rounded-2xl relative overflow-hidden">
+                <h3 class="text-sm font-medium text-gray-400 mb-2">Frequência Geral</h3>
+                <div class="text-4xl font-bold text-white mb-1">98.5%</div>
+                <div class="text-sm text-green-400">
+                    Estável
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row (Simulated with HTML/CSS) -->
+        <div class="grid grid-cols-3 gap-6">
+
+            <!-- Adimplência Chart -->
+            <div class="glass-panel p-6 rounded-2xl col-span-2">
+                <h3 class="text-lg font-bold mb-6">Fluxo de Inadimplência (Últimos 6 meses)</h3>
+                <div class="h-64 flex items-end justify-between gap-4 px-4">
+                    <!-- Bars -->
+                    <div class="w-full bg-white/5 rounded-t-lg h-[40%] relative group">
+                        <span
+                            class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs text-gray-400 opacity-0 group-hover:opacity-100">4%</span>
+                    </div>
+                    <div class="w-full bg-white/5 rounded-t-lg h-[35%] relative group"></div>
+                    <div class="w-full bg-white/5 rounded-t-lg h-[45%] relative group"></div>
+                    <div class="w-full bg-white/5 rounded-t-lg h-[30%] relative group"></div>
+                    <div class="w-full bg-white/5 rounded-t-lg h-[25%] relative group"></div>
+                    <div
+                        class="w-full bg-karteira-orange rounded-t-lg h-[20%] relative group shadow-[0_0_20px_rgba(255,89,33,0.3)]">
+                        <span
+                            class="absolute -top-6 left-1/2 -translate-x-1/2 text-xs text-karteira-orange font-bold">2%
+                            (Meta Atingida)</span>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-4 text-xs text-gray-500 px-4">
+                    <span>Jul</span><span>Ago</span><span>Set</span><span>Out</span><span>Nov</span><span>Dez</span>
+                </div>
+            </div>
+
+            <!-- Risk List -->
+            <div class="glass-panel p-6 rounded-2xl">
+                <h3 class="text-lg font-bold mb-6 flex items-center justify-between">
+                    Radar de Evasão
+                    <span class="text-xs bg-red-500/10 text-red-400 px-2 py-1 rounded">Alta Prioridade</span>
+                </h3>
+                <div class="space-y-4">
+                    <div
+                        class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 cursor-pointer transition-colors">
+                        <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center font-bold">M
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm">Matheus Oliveira</p>
+                            <p class="text-xs text-red-400">3 Faltas Consecutivas</p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-gray-600 ml-auto"></i>
+                    </div>
+                    <div
+                        class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 cursor-pointer transition-colors">
+                        <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center font-bold">J
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm">Julia Santos</p>
+                            <p class="text-xs text-red-400">Queda Brusca de Nota</p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-gray-600 ml-auto"></i>
+                    </div>
+                    <div
+                        class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 cursor-pointer transition-colors">
+                        <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center font-bold">P
+                        </div>
+                        <div>
+                            <p class="font-bold text-sm">Pedro Alcantara</p>
+                            <p class="text-xs text-orange-400">Financeiro em Aberto</p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-gray-600 ml-auto"></i>
+                    </div>
+                </div>
+                <button
+                    class="w-full mt-6 py-2 border border-white/10 rounded text-sm text-gray-400 hover:text-white hover:bg-white/5">Ver
+                    todos (12)</button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

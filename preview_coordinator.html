@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>praKsis Coordinator (Prototype)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        platinum: "#F8FAFC",
+                        titanium: { 50: "#F1F5F9", 100: "#E2E8F0", 500: "#475569", 800: "#1A1E26", 900: "#0F172A" },
+                        karteira: { orange: "#FF5921" },
+                        praksis: { purple: "#4F46E5" }
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-platinum text-titanium-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-titanium-100 px-6 py-4 flex justify-between items-center sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-praksis-purple rounded-lg flex items-center justify-center text-white font-bold">C
+            </div>
+            <h1 class="font-bold text-lg text-titanium-900">Coord. Pedagógica</h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="text-right">
+                <p class="text-xs font-bold text-titanium-500 uppercase">Health Score</p>
+                <p class="text-lg font-bold text-green-600">92/100</p>
+            </div>
+            <div class="h-8 w-px bg-titanium-100"></div>
+            <button class="bg-titanium-50 p-2 rounded-full hover:bg-titanium-100"><i data-lucide="bell"
+                    class="w-5 h-5 text-titanium-500"></i></button>
+        </div>
+    </header>
+
+    <main class="flex-1 p-6 overflow-x-auto">
+        <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+            Fluxo de Planejamento (Sexta, 22 Dez)
+            <span class="bg-titanium-100 text-titanium-500 text-sm px-2 py-1 rounded-md font-medium">Sprint 42</span>
+        </h2>
+
+        <!-- KANBAN BOARD -->
+        <div class="flex gap-6 min-w-[1000px]">
+
+            <!-- COLUMN 1: PENDING (Inbox) -->
+            <div class="w-80 flex-shrink-0">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-titanium-500 uppercase text-xs tracking-wider">Aguardando Revisão (3)</h3>
+                </div>
+
+                <div class="space-y-3">
+                    <!-- Card 1 -->
+                    <div class="bg-white p-4 rounded-xl border-l-4 border-karteira-orange shadow-sm hover:shadow-md transition-shadow cursor-pointer group"
+                        onclick="openReviewConfig('Prof. Silva')">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-bold bg-orange-50 text-orange-700 px-2 py-1 rounded">Matemática 8º
+                                B</span>
+                            <span class="text-xs text-titanium-400">10:42</span>
+                        </div>
+                        <h4 class="font-bold text-titanium-900 mb-1">Equações Quadráticas</h4>
+                        <p class="text-xs text-titanium-500 mb-3">Prof. Silva</p>
+
+                        <!-- AI Insight -->
+                        <div
+                            class="bg-titanium-50 p-2 rounded border border-titanium-100 text-xs flex gap-2 items-center">
+                            <i data-lucide="sparkles" class="w-3 h-3 text-praksis-purple"></i>
+                            <span class="text-praksis-purple font-medium">BNCC Alinhada (98%)</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="bg-white p-4 rounded-xl border-l-4 border-titanium-200 shadow-sm opacity-75">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-bold bg-titanium-100 text-titanium-600 px-2 py-1 rounded">História
+                                6º A</span>
+                            <span class="text-xs text-titanium-400">09:15</span>
+                        </div>
+                        <h4 class="font-bold text-titanium-900 mb-1">Feudalismo</h4>
+                        <p class="text-xs text-titanium-500 mb-3">Prof. Carla</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 2: CHANGES REQUESTED -->
+            <div class="w-80 flex-shrink-0">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-titanium-500 uppercase text-xs tracking-wider">Correção Solicitada (1)
+                    </h3>
+                </div>
+                <div class="space-y-3">
+                    <div
+                        class="bg-white p-4 rounded-xl border border-titanium-100 shadow-sm border-t-4 border-t-red-400">
+                        <div class="flex justify-between items-start mb-2">
+                            <span
+                                class="text-xs font-bold bg-titanium-100 text-titanium-600 px-2 py-1 rounded">Geografia
+                                9º C</span>
+                            <span class="text-xs text-red-500 font-bold">Urgente</span>
+                        </div>
+                        <h4 class="font-bold text-titanium-900 mb-1">Geopolítica da Ásia</h4>
+                        <p class="text-xs text-titanium-500 mb-3">Prof. Ricardo</p>
+                        <div class="text-xs text-titanium-400 italic">
+                            "Faltou citar as fontes bibliográficas..."
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 3: APPROVED -->
+            <div class="w-80 flex-shrink-0">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-titanium-500 uppercase text-xs tracking-wider">Homologados (12)</h3>
+                </div>
+                <div class="space-y-3">
+                    <div class="bg-white p-4 rounded-xl border border-titanium-100 shadow-sm opacity-60">
+                        <h4 class="font-bold text-titanium-900">Biologia Celular</h4>
+                        <p class="text-xs text-titanium-500">Prof. Ana • 7º B</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-titanium-100 shadow-sm opacity-60">
+                        <h4 class="font-bold text-titanium-900">Verbos no Pretérito</h4>
+                        <p class="text-xs text-titanium-500">Prof. João • 6º A</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Overlay: Review Mode -->
+    <div id="review-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden flex justify-end">
+        <div
+            class="w-[600px] bg-white h-full shadow-2xl p-8 flex flex-col animate-slide-in-right transform transition-transform duration-300 translate-x-0">
+
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-titanium-900">Planejamento #4291</h2>
+                    <p class="text-titanium-500">Matemática • 8º Ano B • Prof. Silva</p>
+                </div>
+                <button onclick="document.getElementById('review-modal').classList.add('hidden')"
+                    class="p-2 hover:bg-titanium-100 rounded-full">
+                    <i data-lucide="x" class="w-6 h-6 text-titanium-400"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto pr-2 space-y-6">
+
+                <!-- AI Alert -->
+                <div class="bg-indigo-50 border border-praksis-purple rounded-lg p-4 flex gap-3">
+                    <i data-lucide="bot" class="w-5 h-5 text-praksis-purple flex-shrink-0 mt-1"></i>
+                    <div class="text-sm text-indigo-900">
+                        <strong class="block mb-1">Análise da IA</strong>
+                        O conteúdo <em>"Báskara"</em> está perfeitamente alinhado à habilidade <strong>EF09MA09</strong>
+                        da BNCC. Metodologia ativa detectada.
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="prose prose-sm text-titanium-600">
+                    <h3 class="text-titanium-900 font-bold">Objetivos</h3>
+                    <p>Compreender a dedução da fórmula de Bhaskara através da completude de quadrados.</p>
+
+                    <h3 class="text-titanium-900 font-bold">Metodologia</h3>
+                    <p class="bg-yellow-100 px-1 rounded cursor-help" title="Clique para comentar">Utilização de
+                        recortes de papel para demonstrar geometricamente a área dos quadrados.</p>
+                </div>
+
+                <!-- Comments Thread -->
+                <div class="border-t border-titanium-100 pt-4">
+                    <h4 class="text-xs font-bold text-titanium-400 uppercase mb-3">Discussão</h4>
+                    <div class="flex gap-3">
+                        <div
+                            class="w-8 h-8 rounded-full bg-titanium-200 flex items-center justify-center text-xs font-bold">
+                            S</div>
+                        <div class="bg-titanium-50 p-3 rounded-lg rounded-tl-none text-sm text-titanium-600 w-full">
+                            Pode confirmar se temos tesouras suficientes na sala 4?
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="pt-6 border-t border-titanium-100 flex gap-4">
+                <button
+                    class="flex-1 py-3 border border-red-200 text-red-600 font-bold rounded-lg hover:bg-red-50">Solicitar
+                    Ajuste</button>
+                <button
+                    class="flex-1 py-3 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 shadow-lg shadow-green-200 flex items-center justify-center gap-2">
+                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                    Homologar
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        function openReviewConfig(who) {
+            document.getElementById('review-modal').classList.remove('hidden');
+        }
+    </script>
+</body>
+
+</html>

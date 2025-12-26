@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: #F8FAFC; /* Platinum */
+    --foreground: #1A1E26; /* Titanium 800 */
+    
+    --karteira-orange: #FF5921;
+    --praksis-purple: #4F46E5;
+  }
+
+  .dark {
+    --background: #1A1E26;
+    --foreground: #F8FAFC;
+  }
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}

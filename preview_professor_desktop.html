@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>praKsis | Dashboard do Professor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --bg-body: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --text-main: #0F172A;
+            --text-secondary: #64748B;
+            --border-color: #E2E8F0;
+            --header-bg: #FFFFFF;
+        }
+
+        body.dark {
+            --bg-body: #0F172A;
+            --bg-card: #1E293B;
+            --text-main: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --border-color: #334155;
+            --header-bg: #1E293B;
+        }
+
+        /* PRAKSIS DESIGN SYSTEM */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .praksis-gradient-bg {
+            background: linear-gradient(135deg, #7928CA 0%, #FF5921 100%);
+        }
+
+        .praksis-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .praksis-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: #7928CA;
+        }
+
+        /* NEW LOGO COMPONENT */
+        .praksis-logo-icon {
+            width: 40px;
+            height: 24px;
+            background: linear-gradient(135deg, #7928CA 0%, #FF5921 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transform: rotate(-15deg);
+        }
+
+        .praksis-logo-square {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 1px;
+        }
+
+        .avatar-sprite {
+            background-image: url('assets/avatars.png');
+            background-size: 300% 200%;
+            background-repeat: no-repeat;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Dropdown Styles */
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 200px;
+            z-index: 50;
+        }
+
+        .dropdown-menu.active {
+            display: block;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+            animation: scaleIn 0.3s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header
+        class="h-20 bg-[var(--header-bg)] border-b border-[var(--border-color)] flex items-center justify-between px-8 flex-shrink-0 z-20">
+        <div class="flex items-center gap-3">
+            <div class="praksis-logo-icon">
+                <div class="praksis-logo-square"></div>
+            </div>
+            <span class="text-2xl font-bold tracking-tight text-[var(--text-main)]">pra<span
+                    style="color: #7928CA">K</span>sis</span>
+        </div>
+        <div class="flex items-center gap-6">
+            <!-- THEME TOGGLE -->
+            <button onclick="toggleTheme()"
+                class="p-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[#7928CA] transition-all">
+                <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+            </button>
+
+            <!-- LANGUAGE TOGGLE -->
+            <div class="flex border border-[var(--border-color)] rounded-xl overflow-hidden">
+                <button onclick="setLanguage('pt')" id="lang-pt"
+                    class="px-3 py-2 text-[10px] font-bold bg-[#7928CA] text-white">PT</button>
+                <button onclick="setLanguage('en')" id="lang-en"
+                    class="px-3 py-2 text-[10px] font-bold bg-[var(--bg-card)] text-[var(--text-secondary)]">EN</button>
+            </div>
+            <div class="relative">
+                <button onclick="toggleProfileMenu(event)"
+                    class="flex items-center gap-3 hover:bg-slate-50 p-2 rounded-xl transition-colors">
+                    <div class="text-right hidden md:block">
+                        <p class="text-sm font-bold text-slate-900">Prof. Leonardo</p>
+                        <p class="text-xs text-slate-500" data-i18n="subject_math">Matemática</p>
+                    </div>
+                    <div
+                        class="w-10 h-10 rounded-full bg-slate-200 border-2 border-white shadow-sm overflow-hidden pointer-events-none">
+                        <img src="https://i.pravatar.cc/150?img=11" alt="Profile" class="w-full h-full object-cover">
+                    </div>
+                </button>
+
+                <!-- Dropdown Menu -->
+                <div id="profile-dropdown" class="dropdown-menu">
+                    <div class="p-2">
+                        <button onclick="openModal('profile-settings-modal')"
+                            class="w-full text-left px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#7928CA] rounded-lg transition-colors flex items-center gap-2">
+                            <i data-lucide="settings" class="w-4 h-4"></i> <span
+                                data-i18n="settings">Configurações</span>
+                        </button>
+                        <button
+                            class="w-full text-left px-4 py-2 text-sm text-[var(--text-secondary)] hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#7928CA] rounded-lg transition-colors flex items-center gap-2">
+                            <i data-lucide="help-circle" class="w-4 h-4"></i> <span data-i18n="help">Ajuda</span>
+                        </button>
+                        <div class="h-px bg-[var(--border-color)] my-1"></div>
+                        <button
+                            class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors flex items-center gap-2">
+                            <i data-lucide="log-out" class="w-4 h-4"></i> <span data-i18n="logout">Sair</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="flex-1 p-8 flex flex-col gap-8 max-w-[1600px] mx-auto w-full">
+
+        <!-- SECTION 1: TURMAS (TOP, 3 COLS) -->
+        <div class="animate-fade-in">
+            <h2 class="text-xl font-bold text-[var(--text-main)] mb-6 flex items-center gap-2">
+                <i data-lucide="book-open" style="color: #7928CA"></i> <span data-i18n="section_classes">Minhas
+                    Turmas</span>
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <a href="preview_class_attendance.html"
+                    class="praksis-card p-6 cursor-pointer group block relative overflow-hidden">
+                    <div
+                        class="absolute top-0 right-0 w-24 h-24 bg-[#7928CA]/5 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110">
+                    </div>
+                    <div class="relative z-10">
+                        <span
+                            class="px-3 py-1 bg-[#7928CA]/10 text-[#7928CA] text-[10px] font-bold uppercase rounded-full tracking-wide"
+                            data-i18n="shift_morning">Manhã</span>
+                        <h3 class="text-2xl font-bold text-[var(--text-main)] mt-4 mb-1" data-i18n="class_8b">8º Ano B
+                        </h3>
+                        <p class="text-[var(--text-secondary)] text-sm font-medium"><span
+                                data-i18n="subject_math">Matemática</span> • 28 <span
+                                data-i18n="label_students">Alunos</span></p>
+                        <div class="mt-6 flex items-center gap-4">
+                            <div class="flex -space-x-2">
+                                <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 avatar-sprite"
+                                    style="background-position: 0% 0%"></div>
+                                <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 avatar-sprite"
+                                    style="background-position: 50% 0%"></div>
+                                <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 avatar-sprite"
+                                    style="background-position: 100% 0%"></div>
+                                <div
+                                    class="w-8 h-8 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                                    +25</div>
+                            </div>
+                            <span class="text-xs font-bold text-green-600 flex items-center gap-1"><span
+                                    class="w-2 h-2 rounded-full bg-green-500"></span> <span
+                                    data-i18n="label_attendance_pct">92% Presença</span></span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Card 2 -->
+                <div
+                    class="praksis-card p-6 cursor-pointer group block relative overflow-hidden opacity-75 hover:opacity-100">
+                    <div
+                        class="absolute top-0 right-0 w-24 h-24 bg-slate-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110">
+                    </div>
+                    <div class="relative z-10">
+                        <span
+                            class="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold uppercase rounded-full tracking-wide"
+                            data-i18n="shift_afternoon">Tarde</span>
+                        <h3 class="text-2xl font-bold text-[var(--text-main)] mt-4 mb-1" data-i18n="class_9a">9º Ano A
+                        </h3>
+                        <p class="text-[var(--text-secondary)] text-sm font-medium"><span
+                                data-i18n="subject_math">Matemática</span> • 32 <span
+                                data-i18n="label_students">Alunos</span></p>
+                        <div class="mt-6 flex items-center gap-4">
+                            <div class="flex -space-x-2">
+                                <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200"></div>
+                                <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200"></div>
+                                <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-200"></div>
+                            </div>
+                            <span class="text-xs font-bold text-slate-400" data-i18n="label_next_class_thu">Próxima
+                                aula: Quinta</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div
+                    class="praksis-card p-6 cursor-pointer group block relative overflow-hidden opacity-75 hover:opacity-100">
+                    <div
+                        class="absolute top-0 right-0 w-24 h-24 bg-slate-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110">
+                    </div>
+                    <div class="relative z-10">
+                        <span
+                            class="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-bold uppercase rounded-full tracking-wide"
+                            data-i18n="shift_afternoon">Tarde</span>
+                        <h3 class="text-2xl font-bold text-[var(--text-main)] mt-4 mb-1" data-i18n="class_7c">7º Ano C
+                        </h3>
+                        <p class="text-[var(--text-secondary)] text-sm font-medium"><span
+                                data-i18n="subject_geo">Geometria</span> • 25 <span
+                                data-i18n="label_students">Alunos</span></p>
+                        <div class="mt-6">
+                            <span class="text-xs font-bold text-slate-400" data-i18n="label_next_class_fri">Próxima
+                                aula: Sexta</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: AGENDA (BOTTOM, FULL WIDTH) -->
+        <div class="animate-fade-in w-full" style="animation-delay: 0.1s">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-[var(--text-main)] flex items-center gap-2">
+                    <i data-lucide="calendar" style="color: #7928CA"></i> <span data-i18n="section_agenda">Agenda</span>
+                </h2>
+
+                <div class="flex items-center gap-4">
+                    <!-- ADD EVENT BUTTON -->
+                    <button onclick="openModal('add-event-modal')"
+                        class="flex items-center gap-2 px-4 py-2 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-main)] rounded-lg hover:border-[#7928CA] hover:text-[#7928CA] transition-colors shadow-sm font-bold text-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i> <span data-i18n="add_event">Adicionar Evento</span>
+                    </button>
+
+                    <!-- TOGGLE -->
+                    <div class="bg-[var(--bg-card)] border border-[var(--border-color)] rounded-lg p-1 flex">
+                        <button onclick="setCalendar('daily')" id="btn-daily"
+                            class="px-4 py-2 rounded-md text-sm font-bold transition-colors bg-[#0F172A] text-white shadow-sm"
+                            data-i18n="daily_view">Dia</button>
+                        <button onclick="setCalendar('weekly')" id="btn-weekly"
+                            class="px-4 py-2 rounded-md text-sm font-bold transition-colors text-[var(--text-secondary)] hover:bg-slate-50 dark:hover:bg-slate-800"
+                            data-i18n="weekly_view">Semana</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Widget Container -->
+            <div class="bg-white border border-slate-200 rounded-3xl shadow-sm p-8 min-h-[300px]">
+                <!-- Content injected via JS -->
+                <div id="calendar-content" class="w-full"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        function setCalendar(mode) {
+            const btnDaily = document.getElementById('btn-daily');
+            const btnWeekly = document.getElementById('btn-weekly');
+            const content = document.getElementById('calendar-content');
+
+            if (mode === 'daily') {
+                btnDaily.className = 'px-4 py-2 rounded-md text-sm font-bold transition-colors bg-slate-900 text-white shadow-sm';
+                btnWeekly.className = 'px-4 py-2 rounded-md text-sm font-bold transition-colors text-slate-500 hover:bg-slate-50';
+
+                // HORIZONTAL TIMELINE VIEW
+                content.innerHTML = `
+                <div class="flex justify-between items-end mb-4 border-b border-slate-100 pb-4">
+                    <div>
+                         <span class="text-xs font-bold uppercase tracking-widest" style="color: #7928CA" data-i18n="label_today">Hoje</span>
+                        <h3 class="text-2xl font-bold text-slate-900" data-i18n="curr_date">22 de Dezembro</h3>
+                    </div>
+                    <div class="text-right">
+                         <span class="text-xs font-bold text-slate-400 uppercase" data-i18n="label_free_time">Tempo Livre Hoje</span>
+                         <p class="text-xl font-bold text-emerald-600" data-i18n="val_free_time">3h 40min</p>
+                    </div>
+                </div>
+                
+                <!-- Horizontal Scroll Container with ample padding for premium feel -->
+                <div class="overflow-x-auto pb-8 pt-16 custom-scrollbar relative">
+                    
+                    <!-- CURRENT TIME LINE (MOCK 09:45) -->
+                    <!-- Positioned deep enough to never clip, with a premium shadow and clarity -->
+                    <div class="absolute top-0 bottom-4 left-[640px] w-px bg-red-500 z-30 pointer-events-none flex flex-col items-center h-full">
+                        <div class="bg-red-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg shadow-red-500/30 mt-2">09:45</div>
+                        <div class="flex-1"></div>
+                        <div class="w-2 h-2 bg-red-600 rounded-full mb-0.5 border-2 border-white shadow-sm"></div>
+                    </div>
+
+                    <div class="flex gap-4 min-w-max px-2 items-stretch">
+                                                <!-- 07:30 CARD -->
+                        <div class="relative w-56 group">
+                             <div class="absolute -top-4 left-6 px-3 py-1 bg-white text-xs font-bold text-slate-500 border border-slate-200 rounded-full z-10 shadow-sm">07:30 - 08:20</div>
+                             <div class="bg-white border-l-4 border-violet-600 border border-slate-200 p-4 rounded-2xl shadow-sm hover:shadow-md transition-all cursor-pointer h-36 flex flex-col justify-between group-hover:border-violet-500">
+                                 <div>
+                                     <h4 class="font-bold text-base text-slate-800" data-i18n="class_8b">8º Ano B</h4>
+                                     <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wide" data-i18n="subject_math">Matemática</p>
+                                 </div>
+                                 <div class="flex justify-between items-center">
+                                      <span class="text-xs font-bold text-slate-400 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> <span data-i18n="label_room_12">Sala 12</span></span>
+                                       <span class="bg-[#7928CA]/10 text-[#7928CA] px-2 py-1 rounded text-[10px] font-bold" data-i18n="label_session_1">AULA 1</span>
+                                 </div>
+                             </div>
+                        </div>
+
+                          <!-- 08:20 CARD -->
+                        <div class="relative w-56 group">
+                             <div class="absolute -top-4 left-6 px-3 py-1 bg-white text-xs font-bold text-slate-500 border border-slate-200 rounded-full z-10 shadow-sm">08:20 - 09:10</div>
+                             <div class="bg-white border-l-4 border-[#7928CA] border border-slate-200 p-4 rounded-2xl shadow-sm hover:shadow-md transition-all cursor-pointer h-36 flex flex-col justify-between">
+                                 <div>
+                                     <h4 class="font-bold text-base text-slate-800" data-i18n="class_9a">9º Ano A</h4>
+                                     <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wide" data-i18n="subject_math">Matemática</p>
+                                 </div>
+                                 <div class="flex justify-between items-center">
+                                      <span class="text-xs font-bold text-slate-400 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> <span data-i18n="label_room_08">Sala 08</span></span>
+                                      <span class="bg-[#7928CA]/10 text-[#7928CA] px-2 py-1 rounded text-[10px] font-bold" data-i18n="label_session_2">AULA 2</span>
+                                 </div>
+                             </div>
+                        </div>
+
+                        <!-- INTERVALO (09:10 - 09:30) -->
+                        <div class="flex flex-col justify-center items-center w-28 opacity-75 relative group">
+                             <div class="absolute top-2 text-[10px] font-bold text-slate-400">09:10 - 09:30</div>
+                             <div class="w-px h-full bg-slate-200 border-l border-dashed border-slate-300"></div>
+                             <div class="absolute bg-white p-2 rounded-full border border-slate-200 text-amber-500 shadow-sm z-10 hover:scale-110 transition-transform cursor-help" title="Intervalo: 20min">
+                                <i data-lucide="coffee" class="w-5 h-5"></i>
+                             </div>
+                             <div class="absolute bottom-2 text-[10px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full" data-i18n="label_break">Intervalo</div>
+                        </div>
+
+                        <!-- 09:30 PLANEJAMENTO -->
+                        <div class="relative w-56 group">
+                             <div class="absolute -top-4 left-6 px-3 py-1 bg-white text-xs font-bold text-amber-600 border border-amber-200 rounded-full z-10 shadow-sm">09:30 - 10:20</div>
+                             <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl shadow-inner h-36 flex flex-col justify-center items-center text-center">
+                                 <div class="mb-2 p-1.5 bg-white rounded-full text-amber-500 shadow-sm"><i data-lucide="clock" class="w-5 h-5"></i></div>
+                                 <h4 class="font-bold text-amber-900 text-sm" data-i18n="mod_planning">Planejamento</h4>
+                                 <p class="text-[10px] text-amber-700 mt-1" data-i18n="label_planning_context">7º C em Ed. Física</p>
+                             </div>
+                        </div>
+
+                          <!-- 10:20 CARD -->
+                        <div class="relative w-56 group">
+                             <div class="absolute -top-4 left-6 px-3 py-1 bg-white text-xs font-bold text-slate-500 border border-slate-200 rounded-full z-10 shadow-sm">10:20 - 11:10</div>
+                             <div class="bg-white border-l-4 border-[#7928CA] border border-slate-200 p-4 rounded-2xl shadow-sm hover:shadow-md transition-all cursor-pointer h-36 flex flex-col justify-between">
+                                 <div>
+                                     <h4 class="font-bold text-base text-slate-800" data-i18n="class_7c">7º Ano C</h4>
+                                     <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wide" data-i18n="subject_geo">Geometria</p>
+                                 </div>
+                                 <div class="flex justify-between items-center">
+                                      <span class="text-xs font-bold text-slate-400 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> <span data-i18n="label_room_05">Sala 05</span></span>
+                                      <span class="bg-[#7928CA]/10 text-[#7928CA] px-2 py-1 rounded text-[10px] font-bold" data-i18n="label_session_4">AULA 4</span>
+                                 </div>
+                             </div>
+                        </div>
+                        
+                        <!-- ALMOÇO (LUNCH) -->
+                        <div class="flex flex-col justify-center items-center w-28 opacity-75 relative">
+                             <div class="absolute top-2 text-[10px] font-bold text-slate-400">11:10 - 12:30</div>
+                             <div class="w-px h-full bg-slate-200 border-l border-dashed border-slate-300"></div>
+                             <div class="absolute bg-white p-2 rounded-full border border-slate-200 text-slate-400 shadow-sm hover:text-slate-600 transition-colors"><i data-lucide="utensils" class="w-5 h-5"></i></div>
+                             <div class="absolute bottom-2 text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full" data-i18n="label_lunch">Almoço</div>
+                        </div>
+
+                        <!-- 13:00 REUNIÃO PAIS -->
+                        <div class="relative w-56 group">
+                               <!-- Gap filler for 12:30-13:00 if needed, or just placing it next -->
+                             <div class="absolute -top-4 left-6 px-3 py-1 bg-white text-xs font-bold text-[#7928CA] border border-[#7928CA]/20 rounded-full z-10 shadow-sm">13:00 - 14:00</div>
+                             <div class="bg-[#7928CA]/5 border border-[#7928CA]/10 p-4 rounded-2xl shadow-sm hover:shadow-md transition-all cursor-pointer h-36 flex flex-col justify-center items-center text-center">
+                                 <div class="mb-2 p-1.5 bg-white rounded-full text-[#7928CA] shadow-sm"><i data-lucide="users" class="w-5 h-5"></i></div>
+                                 <h4 class="font-bold text-[#7928CA] text-sm" data-i18n="label_meeting_parents">Reunião de Pais</h4>
+                                 <p class="text-[10px] text-[#7928CA]/70 mt-1 line-clamp-2 px-2" data-i18n="label_meeting_parents_desc">Responsáveis: João Silva (9º A)</p>
+                             </div>
+                        </div>
+
+                          <!-- 14:00 - AULA EXTRA -->
+                        <div class="relative w-56 group">
+                             <div class="absolute -top-4 left-6 px-3 py-1 bg-white text-xs font-bold text-slate-500 border border-slate-200 rounded-full z-10 shadow-sm">14:00 - 14:50</div>
+                             <div class="bg-white border-l-4 border-slate-400 border border-slate-200 p-4 rounded-2xl shadow-sm hover:shadow-md transition-all cursor-pointer h-36 flex flex-col justify-between">
+                                 <div>
+                                     <h4 class="font-bold text-base text-slate-800" data-i18n="label_tutoring">Reforço</h4>
+                                     <p class="text-[10px] text-slate-500 font-medium uppercase tracking-wide" data-i18n="subject_math">Matemática</p>
+                                 </div>
+                                 <div class="flex justify-between items-center">
+                                      <span class="text-xs font-bold text-slate-400 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> <span data-i18n="label_library_short">Biblio</span></span>
+                                      <span class="bg-slate-100 text-slate-600 px-2 py-1 rounded text-[10px] font-bold" data-i18n="label_extra">EXTRA</span>
+                                 </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>`;
+                lucide.createIcons();
+                translateUI();
+
+            } else {
+                btnWeekly.className = 'px-4 py-2 rounded-md text-sm font-bold transition-colors bg-slate-900 text-white shadow-sm';
+                btnDaily.className = 'px-4 py-2 rounded-md text-sm font-bold transition-colors text-slate-500 hover:bg-slate-50';
+
+                // GOOGLE CALENDAR WEEKLY GRID
+                content.innerHTML = `
+                <div class="grid grid-cols-5 gap-4">
+                    <!-- HEADERS -->
+                     <div class="text-center pb-4 border-b border-slate-100"><span class="block text-xs font-bold text-slate-400 uppercase" data-i18n="day_mon">Segunda</span><span class="text-lg font-bold text-slate-900">20</span></div>
+                    <div class="text-center pb-4 border-b border-slate-100"><span class="block text-xs font-bold text-slate-400 uppercase" data-i18n="day_tue">Terça</span><span class="text-lg font-bold text-slate-900">21</span></div>
+                     <div class="text-center pb-4 border-b-2 border-[#7928CA]"><span class="block text-xs font-bold uppercase" style="color: #7928CA" data-i18n="day_wed">Quarta</span><span class="text-lg font-bold" style="color: #7928CA">22</span></div>
+                    <div class="text-center pb-4 border-b border-slate-100"><span class="block text-xs font-bold text-slate-400 uppercase" data-i18n="day_thu">Quinta</span><span class="text-lg font-bold text-slate-900">23</span></div>
+                    <div class="text-center pb-4 border-b border-slate-100"><span class="block text-xs font-bold text-slate-400 uppercase" data-i18n="day_fri">Sexta</span><span class="text-lg font-bold text-slate-900">24</span></div>
+
+                    <!-- COLUMNS -->
+                    
+                    <!-- SEG -->
+                    <div class="space-y-3 min-h-[300px] bg-slate-50/50 rounded-xl p-2">
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm text-xs">
+                            <span class="font-bold text-slate-800 block" data-i18n="class_8b">8º Ano B</span>
+                            <span class="text-slate-500">07:30 - 08:20</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm text-xs">
+                            <span class="font-bold text-slate-800 block" data-i18n="class_9a">9º Ano A</span>
+                            <span class="text-slate-500">08:20 - 09:10</span>
+                        </div>
+                    </div>
+
+                    <!-- TER -->
+                    <div class="space-y-3 min-h-[300px] bg-slate-50/50 rounded-xl p-2">
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm text-xs">
+                             <span class="font-bold text-slate-800 block" data-i18n="class_7c">7º Ano C</span>
+                             <span class="text-slate-500">07:30 - 09:10</span>
+                        </div>
+                         <!-- Planning Block -->
+                        <div class="bg-amber-50 p-2 rounded-lg border border-amber-100 border-dashed text-center text-[10px] text-amber-700 font-bold py-6" data-i18n="mod_planning">
+                            Planejamento
+                        </div>
+                    </div>
+
+                    <!-- QUA (TODAY) -->
+                     <div class="space-y-3 min-h-[300px] bg-[#7928CA]/5 rounded-xl p-2 border border-[#7928CA]/10">
+                        <div class="bg-white border-l-4 border-[#7928CA] p-3 rounded-lg shadow-sm text-xs">
+                             <span class="font-bold text-slate-800 block" data-i18n="class_8b">8º Ano B</span>
+                             <span class="text-slate-500">07:30 - 08:20</span>
+                        </div>
+                        <div class="bg-white border-l-4 border-[#7928CA] p-3 rounded-lg shadow-sm text-xs">
+                             <span class="font-bold text-slate-800 block" data-i18n="class_9a">9º Ano A</span>
+                             <span class="text-slate-500">08:20 - 09:10</span>
+                        </div>
+                        <div class="text-center py-2"><span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest" data-i18n="label_break">Intervalo</span></div>
+                        <div class="bg-amber-50 p-3 rounded-lg border border-amber-200 text-xs shadow-inner">
+                             <span class="font-bold text-amber-900 block flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> Livre</span>
+                             <span class="text-amber-700">09:30 - 10:20</span>
+                        </div>
+                          <div class="bg-white border-l-4 border-[#7928CA] p-3 rounded-lg shadow-sm text-xs">
+                             <span class="font-bold text-slate-800 block" data-i18n="class_7c">7º Ano C</span>
+                             <span class="text-slate-500">10:20 - 11:10</span>
+                        </div>
+                    </div>
+
+                    <!-- QUI -->
+                    <div class="space-y-3 min-h-[300px] bg-slate-50/50 rounded-xl p-2">
+                         <div class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm text-xs">
+                            <span class="font-bold text-slate-800 block" data-i18n="class_9a">9º Ano A</span>
+                            <span class="text-slate-500">07:30 - 09:10</span>
+                        </div>
+                    </div>
+
+                    <!-- SEX -->
+                    <div class="space-y-3 min-h-[300px] bg-slate-50/50 rounded-xl p-2">
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 shadow-sm text-xs">
+                            <span class="font-bold text-slate-800 block" data-i18n="class_7c">7º Ano C</span>
+                            <span class="text-slate-500">10:20 - 12:00</span>
+                        </div>
+                    </div>
+                </div>
+                `;
+                lucide.createIcons();
+                translateUI();
+            }
+        }
+
+        // === THEME & LANGUAGE LOGIC ===
+        const i18n = {
+            pt: {
+                nav_home: "Início",
+                nav_classes: "Minhas Turmas",
+                nav_agenda: "Agenda",
+                settings: "Configurações",
+                help: "Ajuda",
+                logout: "Sair",
+                section_classes: "Minhas Turmas",
+                section_agenda: "Minha Agenda",
+                add_event: "Agendar Evento",
+                daily_view: "Dia",
+                weekly_view: "Semana",
+                modal_new_event: "Novo Evento na Agenda",
+                label_subject: "Assunto / Título",
+                label_category: "Categoria do Evento",
+                type_event_cat_pais: "Reunião de Pais",
+                type_event_cat_alinha: "Alinhamento",
+                type_event_cat_conselho: "Conselho de Classe",
+                type_event_cat_planeja: "Planejamento",
+                type_event_cat_atende: "Atendimento",
+                type_event_cat_outro: "Outro",
+                label_date: "Data",
+                label_time: "Horário",
+                label_type: "Tipo / Local",
+                label_participants: "Participantes",
+                type_presential: "Presencial",
+                type_online: "Online",
+                meeting_link: "Link da Reunião",
+                auto_gen_soon: "Auto-geração em breve",
+                opt_parents: "Responsáveis",
+                opt_students: "Alunos",
+                opt_coord: "Coordenação",
+                opt_teacher: "Outro Professor",
+                cancel: "Cancelar",
+                agendar: "Agendar Evento",
+                profile_title: "Meu Perfil",
+                change_photo: "Alterar Foto",
+                label_name: "Nome Completo",
+                label_email: "E-mail",
+                label_phone: "Telefone / WhatsApp",
+                save_changes: "Salvar Alterações",
+                shift_morning: "Manhã",
+                shift_afternoon: "Tarde",
+                subject_math: "Matemática",
+                subject_geo: "Geometria",
+                label_students: "Alunos",
+                label_attendance: "Presença",
+                label_activities: "Ativ.",
+                // Attendance Keys (Synced)
+                mod_diary: "Diário de Classe",
+                mod_diary_desc: "Chamada & Observações",
+                mod_weekly: "Semanal",
+                mod_weekly_desc: "Planejamento Semanal",
+                mod_quarterly: "Trimestral",
+                mod_quarterly_desc: "Planejamento Trimestral",
+                mod_assessment: "Avaliações",
+                mod_assessment_desc: "Notas & Evidências",
+                general_occurrences: "Ocorrências Gerais da Turma",
+                visible_coord: "Visível para Coordenação",
+                placeholder_general_obs: "Digite aqui ocorrências gerais...",
+                saved: "Salvo",
+                header_student: "Aluno",
+                header_frequency: "Frequência",
+                header_observations: "Observações",
+                btn_present: "Presente",
+                btn_absent: "Ausente",
+                tag_participativo: "Participativo",
+                tag_material: "Sem Material",
+                global_presence: "Presença Global",
+                mod_weekly_title: "Planejamento Semanal",
+                label_themes: "Temas / Conteúdos",
+                label_what_teach: "O QUE Ensinar",
+                placeholder_themes: "Ex: Equação de 2º Grau...",
+                label_skills: "Habilidades / Competências",
+                label_why_teach: "PARA QUE Ensinar",
+                placeholder_skills: "Ex: EF08MA09...",
+                suggested_themes: "Temas Sugeridos:",
+                suggested_skills: "Habilidades Sugeridas (BNCC):",
+                lesson_details: "Detalhamento da Aula",
+                learning_objectives: "Objetivos de Aprendizagem",
+                btn_understand: "Compreender",
+                btn_analyze: "Analisar",
+                btn_solve: "Resolver",
+                placeholder_obj: "O que o aluno será capaz de fazer...",
+                meth_eval: "Metodologia de Avaliação",
+                btn_obs: "Observação",
+                btn_quiz: "Quiz",
+                btn_exercises: "Exercícios",
+                placeholder_meth: "Como você verificará o aprendizado?",
+                logistics_resources: "Logística & Recursos",
+                differentiated_space: "Espaço Diferenciado",
+                space_standard: "Sala Padrão",
+                space_lab: "Lab. Informática",
+                space_library: "Biblioteca",
+                space_outdoor: "Pátio / Externo",
+                special_resources: "Recursos Especiais",
+                btn_projector: "Projetor",
+                btn_chromebooks: "Chromebooks",
+                btn_material: "Material",
+                placeholder_res: "Materiais extras?",
+                btn_save_draft: "Salvar Rascunho",
+                btn_finish_plan: "Finalizar Planejamento",
+                quarterly_goals: "Objetivos do Trimestre",
+                btn_add_goal: "Adicionar Meta",
+                new_assessment: "Nova Avaliação",
+                status_completed: "Concluída",
+                status_in_progress: "Em Andamento",
+                exam_algebra: "Prova Mensal - Álgebra",
+                group_work: "Trabalho em Grupo",
+                view_grades: "Ver Notas",
+                corrected: "Corrigido",
+                student_profile: "Perfil do Aluno",
+                recent_obs: "Observações Recentes",
+                academic_performance: "Desempenho Acadêmico",
+                pedagogical_history: "Histórico Pedagógico",
+                behaviors: "Comportamentos",
+                label_presences: "Presenças",
+                label_absences: "Faltas",
+                engagement_behavior: "Engajamento & Comportamento",
+                important_milestones: "Marcos Importantes",
+
+                // NEW KEYS FOR 100% COVERAGE
+                label_attendance_pct: "92% Presença",
+                label_next_class_thu: "Próxima aula: Quinta",
+                label_next_class_fri: "Próxima aula: Sexta",
+                class_8b: "8º Ano B",
+                class_9a: "9º Ano A",
+                class_7c: "7º Ano C",
+                label_today: "Hoje",
+                curr_date: "22 de Dezembro",
+                label_free_time: "Tempo Livre Hoje",
+                val_free_time: "3h 40min",
+                label_room_12: "Sala 12",
+                label_room_08: "Sala 08",
+                label_room_05: "Sala 05",
+                label_session_1: "AULA 1",
+                label_session_2: "AULA 2",
+                label_session_4: "AULA 4",
+                label_break: "Intervalo",
+                label_planning_context: "7º C em Ed. Física",
+                label_lunch: "Almoço",
+                label_meeting_parents: "Reunião de Pais",
+                label_meeting_parents_desc: "Responsáveis: João Silva (9º A)",
+                label_tutoring: "Reforço",
+                label_library_short: "Biblio",
+                label_extra: "EXTRA",
+                day_mon: "Segunda",
+                day_tue: "Terça",
+                day_wed: "Quarta",
+                day_thu: "Quinta",
+                day_fri: "Sexta",
+                label_free: "Livre",
+
+                goal_algebra: "Domínio da Álgebra Básica",
+                goal_problems: "Interpretação de Problemas",
+                month_feb: "FEV",
+                month_mar: "MAR",
+                milestone_partial_exam: "Prova Parcial",
+                milestone_partial_desc: "Capítulos 1 e 2",
+                milestone_delivery: "Entrega do Trabalho",
+                milestone_delivery_desc: "Em Grupo - Geometria",
+                assess_meta_algebra: "Realizada em 10/02 • Peso 2.0",
+                assess_meta_group: "Entrega: 25/02 • Peso 1.5",
+                label_corrected_pct: "45% Corrigido",
+                title_correction: "Correção da Prova",
+                btn_print: "Imprimir Prova",
+                header_qst: "Qst",
+                header_key: "Gabarito",
+                header_student_ans: "Aluno",
+                header_skill: "Habilidade / Competência",
+                skill_algebra_01: "EF08MA03 - Resolver problemas de contagem",
+                skill_algebra_02: "EF08MA04 - Calcular porcentagens",
+                skill_algebra_03: "EF08MA01 - Notação científica",
+                distractor_analysis: "Análise de Distratores",
+                distractor_insight: "O erro na Q2 (A) indica dificuldade em interpretar frações como porcentagem.",
+                partial_grade: "Nota Parcial",
+                label_behavior: "Comportamento",
+                label_engagement: "Engajamento / Participação",
+                label_leadership: "Liderança",
+                label_craft: "Capricho / Organização",
+                label_deadlines: "Entrega / Prazos",
+                label_groupwork: "Trabalho em Grupo",
+                val_exemplary: "Exemplar",
+                val_high: "Alto",
+                val_medium: "Médio",
+                val_good: "Bom",
+                val_punctual: "Pontual",
+                val_collaborative: "Colaborativo",
+                label_feedback_pedagogical: "Feedback Pedagógico (Afetivo & Construtivo)",
+                btn_generate_ia: "Gerar via IA",
+                placeholder_feedback_ia: "Clique em 'Gerar via IA' para criar um feedback personalizado...",
+                title_student_context: "Contexto do Aluno",
+                title_tag_summary: "Resumo de Tags (Trimestre)",
+                tag_participative_label: "Participativo",
+                label_id: "ID",
+                label_participation: "Participação",
+                label_behavior_avg: "Média Comp.",
+                label_tasks: "Tarefas em Sala",
+                label_collab: "Colaboração",
+                label_punctuality: "Pontualidade",
+                tag_ajudou_colega: "Ajudou Colega",
+                obs_proactive_desc: "Demonstrou muita proatividade durante a resolução dos exercícios em grupo.",
+                obs_no_material_desc: "Veio sem o livro didático, mas acompanhou com o colega.",
+                label_guardians: "Responsáveis (Emergência)",
+                label_mother: "Mãe",
+                label_father: "Pai",
+                label_meeting_parents_desc: "Responsáveis: João Silva (9º A)",
+                label_principal: "Principal",
+                label_secondary: "Secundário",
+                label_health_medication: "Saúde & Medicação",
+                label_administered_school: "Administrado na Escola?",
+                label_yes: "SIM",
+                label_no: "NÃO",
+                label_pedagogical_strategies: "Estratégias Pedagógicas (PDI)",
+                label_summary_diagnosis: "Diagnóstico Resumido",
+                label_individual_obs: "Observação Individual",
+                label_text_note: "Nota de Texto",
+                placeholder_obs_today: "Descreva o comportamento ou observação de hoje...",
+                btn_save_obs: "Salvar Observação",
+                label_class_occurrences: "Ocorrências Gerais da Turma",
+                placeholder_class_occurrences: "Registre aqui ocorrências que afetam a turma toda...",
+                btn_save_record: "Salvar Registro",
+                tag_distracted: "Distraído",
+                tag_excessive_talk: "Conversa Excessiva",
+                tag_cellphone: "Uso de Celular",
+                pdi_visual: "Recursos Visuais",
+                label_neuropediatrician: "Neuropediatra",
+                diagnosis_bruno: "Aluno com TDAH combinado e dislexia leve. Processamento fonológico lento, mas alta criatividade e inteligência espacial. Responde bem a estímulos visuais e reforço positivo imediato.",
+                pdi_seat_desc: "Primeira fila, longe da porta.",
+                pdi_time_desc: "+25% em avaliações escritas.",
+                pdi_tasks_desc: "Dividir enunciados complexos.",
+                pdi_break_desc: "Permitir saída rápida (2min) se agitado.",
+                pdi_reading_desc: "Não forçar leitura em voz alta sem aviso prévio.",
+                pdi_visual_desc: "Permitir uso de mapas mentais.",
+                btn_type_objective: "Objetiva",
+                btn_type_holistic: "Holística (Comportamental)",
+                btn_preview_report: "Pré-visualizar Boletim",
+                btn_save_grades: "Salvar Notas",
+                search_placeholder: "Buscar aluno...",
+                ai_feedback_demo: "Ana, parabéns pelo seu engajamento incrível nas aulas! Percebi que você tem uma liderança natural nos trabalhos em grupo. Na prova, vimos que você domina a notação científica, mas vamos praticar juntos um pouco mais sobre porcentagens, ok? Sei que você consegue dominar isso rapidinho. Continue com esse capricho no caderno!"
+            },
+            en: {
+                nav_home: "Home",
+                nav_classes: "My Classes",
+                nav_agenda: "Agenda",
+                settings: "Settings",
+                help: "Help",
+                logout: "Logout",
+                section_classes: "My Classes",
+                section_agenda: "My Agenda",
+                add_event: "Schedule Event",
+                daily_view: "Day",
+                weekly_view: "Week",
+                modal_new_event: "New Event on Agenda",
+                label_subject: "Subject / Title",
+                label_category: "Event Category",
+                type_event_cat_pais: "Parent Meeting",
+                type_event_cat_alinha: "Alignment",
+                type_event_cat_conselho: "Class Council",
+                type_event_cat_planeja: "Planning",
+                type_event_cat_atende: "Meeting",
+                type_event_cat_outro: "Other",
+                label_date: "Date",
+                label_time: "Time",
+                label_type: "Type / Location",
+                label_participants: "Participants",
+                type_presential: "Presential",
+                type_online: "Online",
+                meeting_link: "Meeting Link",
+                auto_gen_soon: "Auto-gen soon",
+                opt_parents: "Parents",
+                opt_students: "Students",
+                opt_coord: "Coordination",
+                opt_teacher: "Other Teacher",
+                cancel: "Cancel",
+                agendar: "Schedule Event",
+                profile_title: "My Profile",
+                change_photo: "Change Photo",
+                label_name: "Full Name",
+                label_email: "E-mail",
+                label_phone: "Phone / WhatsApp",
+                save_changes: "Save Changes",
+                shift_morning: "Morning",
+                shift_afternoon: "Afternoon",
+                subject_math: "Math",
+                subject_geo: "Geometry",
+                label_students: "Students",
+                label_attendance: "Attendance",
+                label_activities: "Activ.",
+                // Attendance Keys (Synced)
+                mod_diary: "Class Diary",
+                mod_diary_desc: "Attendance & Notes",
+                mod_weekly: "Weekly",
+                mod_weekly_desc: "Weekly Planning",
+                mod_quarterly: "Quarterly",
+                mod_quarterly_desc: "Quarterly Planning",
+                mod_assessment: "Assessments",
+                mod_assessment_desc: "Grades & Evidence",
+                general_occurrences: "Class General Occurrences",
+                visible_coord: "Visible to Coordinators",
+                placeholder_general_obs: "Type general occurrences here...",
+                saved: "Saved",
+                header_student: "Student",
+                header_frequency: "Attendance",
+                header_observations: "Observations",
+                btn_present: "Present",
+                btn_absent: "Absent",
+                tag_participativo: "Participative",
+                tag_material: "No Material",
+                global_presence: "Global Attendance",
+                mod_weekly_title: "Weekly Planning",
+                label_themes: "Themes / Content",
+                label_what_teach: "WHAT to Teach",
+                placeholder_themes: "E.g.: Quadratic Equations...",
+                label_skills: "Skills / Competencies",
+                label_why_teach: "WHY to Teach",
+                placeholder_skills: "E.g.: EF08MA09...",
+                suggested_themes: "Suggested Themes:",
+                suggested_skills: "Suggested Skills (BNCC):",
+                lesson_details: "Lesson Details",
+                learning_objectives: "Learning Objectives",
+                btn_understand: "Understand",
+                btn_analyze: "Analyze",
+                btn_solve: "Solve",
+                placeholder_obj: "What will the student be able to do...",
+                meth_eval: "Assessment Methodology",
+                btn_obs: "Observation",
+                btn_quiz: "Quiz",
+                btn_exercises: "Exercises",
+                placeholder_meth: "How will you verify learning?",
+                logistics_resources: "Logistics & Resources",
+                differentiated_space: "Differentiated Space",
+                space_standard: "Standard Room",
+                space_lab: "Computer Lab",
+                space_library: "Library",
+                space_outdoor: "Courtyard / Outdoor",
+                special_resources: "Special Resources",
+                btn_projector: "Projetor",
+                btn_chromebooks: "Chromebooks",
+                btn_material: "Material",
+                placeholder_res: "Extra materials?",
+                btn_save_draft: "Save Draft",
+                btn_finish_plan: "Finish Planning",
+                quarterly_goals: "Quarterly Goals",
+                btn_add_goal: "Add Goal",
+                new_assessment: "New Assessment",
+                status_completed: "Completed",
+                status_in_progress: "In Progress",
+                exam_algebra: "Monthly Exam - Algebra",
+                group_work: "Group Work",
+                view_grades: "View Grades",
+                corrected: "Corrected",
+                student_profile: "Student Profile",
+                recent_obs: "Recent Observations",
+                academic_performance: "Academic Performance",
+                pedagogical_history: "Pedagogical History",
+                behaviors: "Behaviors",
+                label_presences: "Presences",
+                label_absences: "Absences",
+                engagement_behavior: "Engagement & Behavior",
+                important_milestones: "Important Milestones",
+
+                // NEW KEYS FOR 100% COVERAGE
+                label_attendance_pct: "92% Attendance",
+                label_next_class_thu: "Next class: Thursday",
+                label_next_class_fri: "Next class: Friday",
+                class_8b: "8th Grade B",
+                class_9a: "9th Grade A",
+                class_7c: "7th Grade C",
+                label_today: "Today",
+                curr_date: "December 22nd",
+                label_free_time: "Free Time Today",
+                val_free_time: "3h 40min",
+                label_room_12: "Room 12",
+                label_room_08: "Room 08",
+                label_room_05: "Room 05",
+                label_session_1: "CLASS 1",
+                label_session_2: "CLASS 2",
+                label_session_4: "CLASS 4",
+                label_break: "Break",
+                label_planning_context: "7th C in Phys. Ed.",
+                label_lunch: "Lunch",
+                label_meeting_parents: "Parent-Teacher Meeting",
+                label_meeting_parents_desc: "Guardians: João Silva (9th A)",
+                label_tutoring: "Tutoring",
+                label_library_short: "Lib",
+                label_extra: "EXTRA",
+                day_mon: "Monday",
+                day_tue: "Tuesday",
+                day_wed: "Wednesday",
+                day_thu: "Thursday",
+                day_fri: "Friday",
+                label_free: "Free",
+
+                goal_algebra: "Basic Algebra Mastery",
+                goal_problems: "Problem Interpretation",
+                month_feb: "FEB",
+                month_mar: "MAR",
+                milestone_partial_exam: "Partial Exam",
+                milestone_partial_desc: "Chapters 1 and 2",
+                milestone_delivery: "Project Delivery",
+                milestone_delivery_desc: "Group Work - Geometry",
+                assess_meta_algebra: "Conducted on 02/10 • Weight 2.0",
+                assess_meta_group: "Due: 02/25 • Weight 1.5",
+                label_corrected_pct: "45% Corrected",
+                title_correction: "Exam Correction",
+                btn_print: "Print Exam",
+                header_qst: "Qst",
+                header_key: "Key",
+                header_student_ans: "Student",
+                header_skill: "Skill / Competence",
+                skill_algebra_01: "EF08MA03 - Solve counting problems",
+                skill_algebra_02: "EF08MA04 - Calculate percentages",
+                skill_algebra_03: "EF08MA01 - Scientific notation",
+                distractor_analysis: "Distractor Analysis",
+                distractor_insight: "The error in Q2 (A) indicates difficulty in interpreting fractions as percentages.",
+                partial_grade: "Partial Grade",
+                label_behavior: "Behavior",
+                label_engagement: "Engagement / Participation",
+                label_leadership: "Leadership",
+                label_craft: "Craftsmanship / Organization",
+                label_deadlines: "Delivery / Deadlines",
+                label_groupwork: "Group Work",
+                val_exemplary: "Exemplary",
+                val_high: "High",
+                val_medium: "Medium",
+                val_good: "Good",
+                val_punctual: "Punctual",
+                val_collaborative: "Collaborative",
+                label_feedback_pedagogical: "Pedagogical Feedback (Affective & Constructive)",
+                btn_generate_ia: "Generate via AI",
+                placeholder_feedback_ia: "Click on 'Generate via AI' to create a personalized feedback...",
+                title_student_context: "Student Context",
+                title_tag_summary: "Tag Summary (Term)",
+                tag_participative_label: "Participative",
+                label_id: "ID",
+                label_participation: "Participation",
+                label_behavior_avg: "Behavior Avg.",
+                label_tasks: "Classroom Tasks",
+                label_collab: "Collaboration",
+                label_punctuality: "Punctuality",
+                tag_ajudou_colega: "Helped Peer",
+                obs_proactive_desc: "Showed great proactivity during group exercise resolution.",
+                obs_no_material_desc: "Came without the textbook, but followed along with a peer.",
+                label_guardians: "Guardians (Emergency)",
+                label_mother: "Mother",
+                label_father: "Father",
+                label_meeting_parents_desc: "Guardians: João Silva (9th A)",
+                label_principal: "Primary",
+                label_secondary: "Secondary",
+                label_health_medication: "Health & Medication",
+                label_administered_school: "Administered at School?",
+                label_yes: "YES",
+                label_no: "NO",
+                label_pedagogical_strategies: "Pedagogical Strategies (IEP)",
+                label_summary_diagnosis: "Summary Diagnosis",
+                label_individual_obs: "Individual Observation",
+                label_text_note: "Text Note",
+                placeholder_obs_today: "Describe today's behavior or observation...",
+                btn_save_obs: "Save Observation",
+                label_class_occurrences: "General Class Occurrences",
+                placeholder_class_occurrences: "Record occurrences that affect the whole class here...",
+                btn_save_record: "Save Record",
+                tag_distracted: "Distracted",
+                tag_excessive_talk: "Excessive Talk",
+                tag_cellphone: "Cellphone Use",
+                pdi_seat: "Preferential Seating",
+                pdi_time: "Extended Time",
+                pdi_tasks: "Task Breakdown",
+                pdi_break: "Active Break",
+                pdi_reading: "Reading",
+                pdi_visual: "Visual Aids",
+                diagnosis_bruno: "Student with combined ADHD and mild dyslexia. Slow phonological processing, but high creativity and spatial intelligence. Responds well to visual stimuli and immediate positive reinforcement.",
+                pdi_seat_desc: "First row, away from the door.",
+                pdi_time_desc: "+25% on written assessments.",
+                pdi_tasks_desc: "Break down complex instructions.",
+                pdi_break_desc: "Allow quick breaks (2min) if agitated.",
+                pdi_reading_desc: "Do not force reading aloud without prior notice.",
+                pdi_visual_desc: "Allow use of mind maps.",
+                btn_type_objective: "Objective",
+                btn_type_holistic: "Holistic (Behavioral)",
+                btn_preview_report: "Preview Report Card",
+                btn_save_grades: "Save Grades",
+                search_placeholder: "Search student...",
+                ai_feedback_demo: "Ana, congratulations on your incredible engagement in class! I noticed you have a natural leadership in group work. In the exam, we saw that you master scientific notation, but let's practice percentages together a bit more, okay? I know you can master this quickly. Keep up with that great work in your notebook!"
+            }
+        };
+
+        function toggleTheme() {
+            const body = document.body;
+            body.classList.toggle('dark');
+            const isDark = body.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+
+            const themeIcon = document.getElementById('theme-icon');
+            if (themeIcon) {
+                themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+                lucide.createIcons();
+            }
+        }
+
+        function translateUI() {
+            const lang = localStorage.getItem('lang') || 'pt';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang] && i18n[lang][key]) {
+                    el.textContent = i18n[lang][key];
+                }
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (i18n[lang] && i18n[lang][key]) {
+                    el.placeholder = i18n[lang][key];
+                }
+            });
+        }
+
+        function setLanguage(lang) {
+            localStorage.setItem('lang', lang);
+
+            // UI Feedback for buttons
+            const ptBtn = document.getElementById('lang-pt');
+            const enBtn = document.getElementById('lang-en');
+
+            if (ptBtn && enBtn) {
+                if (lang === 'pt') {
+                    ptBtn.className = "px-3 py-2 text-[10px] font-bold bg-[#7928CA] text-white";
+                    enBtn.className = "px-3 py-2 text-[10px] font-bold bg-[var(--bg-card)] text-[var(--text-secondary)]";
+                } else {
+                    enBtn.className = "px-3 py-2 text-[10px] font-bold bg-[#7928CA] text-white";
+                    ptBtn.className = "px-3 py-2 text-[10px] font-bold bg-[var(--bg-card)] text-[var(--text-secondary)]";
+                }
+            }
+
+            translateUI();
+        }
+
+        // Initialize state
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark');
+                const themeIcon = document.getElementById('theme-icon');
+                if (themeIcon) themeIcon.setAttribute('data-lucide', 'sun');
+            }
+
+            const savedLang = localStorage.getItem('lang') || 'pt';
+            setLanguage(savedLang);
+
+            lucide.createIcons();
+        });
+
+        // === DROPWDON LOGIC ===
+        function toggleProfileMenu(e) {
+            e.stopPropagation();
+            const dropdown = document.getElementById('profile-dropdown');
+            if (dropdown) dropdown.classList.toggle('active');
+        }
+
+        // === MODAL LOGIC ===
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.add('active');
+                // Re-initialize icons inside the modal
+                setTimeout(() => lucide.createIcons(), 10);
+            }
+            // Close dropdown if open
+            const dropdown = document.getElementById('profile-dropdown');
+            if (dropdown) dropdown.classList.remove('active');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.remove('active');
+        }
+
+        function saveProfile() {
+            alert('Perfil atualizado com sucesso!');
+            closeModal('profile-settings-modal');
+        }
+
+        function saveNewEvent() {
+            alert('Evento agendado com sucesso!');
+            closeModal('add-event-modal');
+        }
+
+        function selectCategory(btn) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('button').forEach(b => {
+                b.className = "flex items-center gap-2 px-3 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-[11px] font-bold hover:border-[#7928CA] transition-all";
+            });
+            btn.className = "flex items-center gap-2 px-3 py-2.5 bg-[#7928CA]/5 border-[#7928CA] text-[#7928CA] rounded-xl text-[11px] font-bold transition-all shadow-sm shadow-[#7928CA]/10";
+        }
+
+        function selectEventType(btn, type) {
+            const parent = btn.parentElement;
+            const linkContainer = document.getElementById('meeting-link-container');
+
+            // Reset both buttons
+            parent.querySelectorAll('button').forEach(b => {
+                b.className = "flex items-center justify-center gap-2 py-4 border border-slate-200 text-slate-500 rounded-xl font-bold text-sm hover:bg-slate-50 transition-all w-full";
+            });
+
+            // Apply active styles based on type
+            if (type === 'presencial') {
+                btn.className = "flex items-center justify-center gap-2 py-4 border border-[#7928CA] bg-[#7928CA]/5 text-[#7928CA] rounded-xl font-bold text-sm shadow-lg shadow-[#7928CA]/20 transition-all w-full";
+                if (linkContainer) linkContainer.classList.add('hidden');
+            } else if (type === 'online') {
+                btn.className = "flex items-center justify-center gap-2 py-4 border border-blue-500 bg-blue-50 text-blue-600 rounded-xl font-bold text-sm shadow-lg shadow-blue-500/20 transition-all w-full";
+                if (linkContainer) {
+                    linkContainer.classList.remove('hidden');
+                    // Focus the link input if desired, but hidden class might interfere with immediate focus
+                }
+            }
+        }
+
+        // === CLICK OUTSIDE TO CLOSE ===
+        window.onclick = function (event) {
+            // Close dropdown if clicking outside
+            const dropdown = document.getElementById('profile-dropdown');
+            if (dropdown && dropdown.classList.contains('active') && !event.target.closest('.relative')) {
+                dropdown.classList.remove('active');
+            }
+
+            // Close modals
+            const modals = ['profile-settings-modal', 'add-event-modal', 'profile-modal', 'neuro-modal', 'individual-obs-modal', 'general-obs-modal', 'assessment-modal'];
+            modals.forEach(id => {
+                const modal = document.getElementById(id);
+                if (modal && event.target == modal) {
+                    closeModal(id);
+                }
+            });
+        }
+
+        // Init
+        setCalendar('daily');
+    </script>
+
+    <!-- MODALS -->
+
+    <!-- ADD EVENT MODAL -->
+    <div id="add-event-modal" class="modal-overlay">
+        <div class="modal-content max-w-lg">
+            <header
+                class="p-6 border-b border-[var(--border-color)] flex justify-between items-center bg-[var(--bg-body)]/50">
+                <h3 class="font-bold text-lg text-[var(--text-main)] flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="text-[#7928CA]"></i> <span data-i18n="modal_new_event">Novo
+                        Evento na Agenda</span>
+                </h3>
+                <button onclick="closeModal('add-event-modal')"
+                    class="text-[var(--text-secondary)] hover:text-[#7928CA] transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </header>
+            <div class="p-8 space-y-6">
+                <div>
+                    <label class="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-2"
+                        data-i18n="label_subject">Assunto / Título</label>
+                    <input type="text" placeholder="Ex: Reunião com Pais - João Silva"
+                        class="w-full px-4 py-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl focus:outline-none focus:border-[#7928CA] focus:bg-[var(--bg-card)] transition-all">
+                </div>
+
+                <!-- NEW: EVENT CATEGORY -->
+                <div>
+                    <label class="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-2"
+                        data-i18n="label_category">Categoria do Evento</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="selectCategory(this)"
+                            class="flex items-center gap-2 px-3 py-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] rounded-xl text-[11px] font-bold hover:border-[#7928CA] transition-all">
+                            <span class="w-2 h-2 rounded-full bg-blue-500"></span> <span
+                                data-i18n="type_event_cat_pais">Reunião de Pais</span>
+                        </button>
+                        <button onclick="selectCategory(this)"
+                            class="flex items-center gap-2 px-3 py-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] rounded-xl text-[11px] font-bold hover:border-[#7928CA] transition-all">
+                            <span class="w-2 h-2 rounded-full bg-[#7928CA]"></span> <span
+                                data-i18n="type_event_cat_alinha">Alinhamento</span>
+                        </button>
+                        <button onclick="selectCategory(this)"
+                            class="flex items-center gap-2 px-3 py-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] rounded-xl text-[11px] font-bold hover:border-[#7928CA] transition-all">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> <span
+                                data-i18n="type_event_cat_conselho">Conselho de Classe</span>
+                        </button>
+                        <button onclick="selectCategory(this)"
+                            class="flex items-center gap-2 px-3 py-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] rounded-xl text-[11px] font-bold hover:border-[#7928CA] transition-all">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span> <span
+                                data-i18n="type_event_cat_planeja">Planejamento</span>
+                        </button>
+                        <button onclick="selectCategory(this)"
+                            class="flex items-center gap-2 px-3 py-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] rounded-xl text-[11px] font-bold hover:border-[#7928CA] transition-all">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span> <span
+                                data-i18n="type_event_cat_atende">Atendimento</span>
+                        </button>
+                        <button onclick="selectCategory(this)"
+                            class="flex items-center gap-2 px-3 py-2.5 bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-secondary)] rounded-xl text-[11px] font-bold hover:border-[#7928CA] transition-all">
+                            <span class="w-2 h-2 rounded-full bg-slate-400"></span> <span
+                                data-i18n="type_event_cat_outro">Outro</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-2"
+                            data-i18n="label_date">Data</label>
+                        <input type="date" value="2025-12-25"
+                            class="w-full px-4 py-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl focus:outline-none focus:border-[#7928CA] transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-2"
+                            data-i18n="label_time">Horário</label>
+                        <div class="flex items-center gap-2">
+                            <input type="time" value="08:00"
+                                class="w-full px-3 py-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl focus:outline-none focus:border-[#7928CA]">
+                            <span class="text-slate-300">/</span>
+                            <input type="time" value="09:00"
+                                class="w-full px-3 py-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl focus:outline-none focus:border-[#7928CA]">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-2"
+                        data-i18n="label_type">Tipo / Local</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button id="event-type-presencial" onclick="selectEventType(this, 'presencial')"
+                            class="flex items-center justify-center gap-2 py-4 border border-[#7928CA] bg-[#7928CA]/5 text-[#7928CA] rounded-xl font-bold text-sm shadow-lg shadow-[#7928CA]/20 transition-all w-full">
+                            <i data-lucide="map-pin" class="w-5 h-5 flex-shrink-0"></i> <span
+                                data-i18n="type_presential">Presencial</span>
+                        </button>
+                        <button id="event-type-online" onclick="selectEventType(this, 'online')"
+                            class="flex items-center justify-center gap-2 py-4 border border-[var(--border-color)] text-[var(--text-secondary)] rounded-xl font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-all w-full">
+                            <i data-lucide="video" class="w-5 h-5 flex-shrink-0"></i> <span
+                                data-i18n="type_online">Online</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MEETING LINK (HIDDEN BY DEFAULT) -->
+                <div id="meeting-link-container" class="hidden animate-fade-in">
+                    <label
+                        class="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-2 flex items-center gap-2">
+                        <span data-i18n="meeting_link">Link da Reunião</span> <span
+                            class="text-[10px] bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded uppercase"
+                            data-i18n="auto_gen_soon">Auto-geração em breve</span>
+                    </label>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                            <i data-lucide="link" class="w-4 h-4 text-slate-400"></i>
+                        </div>
+                        <input type="text" placeholder="https://meet.google.com/..."
+                            class="w-full pl-11 pr-4 py-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl focus:outline-none focus:border-blue-500 focus:bg-[var(--bg-card)] transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-[var(--text-secondary)] uppercase mb-2"
+                        data-i18n="label_participants">Participantes</label>
+                    <select
+                        class="w-full px-4 py-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl focus:outline-none focus:border-[#7928CA] appearance-none">
+                        <option data-i18n="opt_parents">Responsáveis</option>
+                        <option data-i18n="opt_students">Alunos</option>
+                        <option data-i18n="opt_coord">Coordenação</option>
+                        <option data-i18n="opt_teacher">Outro Professor</option>
+                    </select>
+                </div>
+            </div>
+            <footer class="p-6 border-t border-[var(--border-color)] flex gap-4">
+                <button onclick="closeModal('add-event-modal')"
+                    class="flex-1 py-3 border border-[var(--border-color)] text-[var(--text-secondary)] font-bold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                    data-i18n="cancel">Cancelar</button>
+                <button onclick="saveNewEvent()"
+                    class="flex-1 py-3 bg-[#7928CA] text-white font-bold rounded-xl shadow-lg shadow-[#7928CA]/30 hover:brightness-110 active:scale-95 transition-all"
+                    data-i18n="agendar">Agendar Evento</button>
+            </footer>
+            </footer>
+        </div>
+    </div>
+
+    <!-- PROFILE SETTINGS MODAL -->
+    <div id="profile-settings-modal" class="modal-overlay">
+        <div class="modal-content max-w-md">
+            <header
+                class="p-6 border-b border-[var(--border-color)] flex justify-between items-center bg-[var(--bg-body)]/50">
+                <h3 class="font-bold text-lg text-[var(--text-main)] flex items-center gap-2">
+                    <i data-lucide="user" class="text-[#7928CA]"></i> <span data-i18n="profile_title">Meu Perfil</span>
+                </h3>
+                <button onclick="closeModal('profile-settings-modal')"
+                    class="text-[var(--text-secondary)] hover:text-[#7928CA] transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </header>
+            <div class="p-8 space-y-6">
+                <div class="flex flex-col items-center gap-4">
+                    <div class="w-24 h-24 rounded-full border-4 border-[#7928CA]/10 p-1 relative group">
+                        <div class="w-full h-full rounded-full overflow-hidden">
+                            <img src="https://i.pravatar.cc/150?img=11" alt="Profile"
+                                class="w-full h-full object-cover">
+                        </div>
+                        <button
+                            class="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <i data-lucide="camera" class="text-white w-6 h-6"></i>
+                        </button>
+                    </div>
+                    <span class="text-xs font-bold text-[#7928CA] uppercase tracking-wide"
+                        data-i18n="change_photo">Alterar Foto</span>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-[var(--text-secondary)] uppercase mb-1"
+                            data-i18n="label_name">Nome Completo</label>
+                        <input type="text" value="Leonardo Argento"
+                            class="w-full px-4 py-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl focus:outline-none focus:border-[#7928CA]">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-[var(--text-secondary)] uppercase mb-1"
+                            data-i18n="label_email">E-mail</label>
+                        <input type="email" value="leo.argento@praksis.edu"
+                            class="w-full px-4 py-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl focus:outline-none focus:border-[#7928CA]">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-[var(--text-secondary)] uppercase mb-1"
+                            data-i18n="label_phone">Telefone / WhatsApp</label>
+                        <input type="tel" value="+55 (11) 98877-6655"
+                            class="w-full px-4 py-3 bg-[var(--bg-body)] border border-[var(--border-color)] text-[var(--text-main)] rounded-xl focus:outline-none focus:border-[#7928CA]">
+                    </div>
+                </div>
+            </div>
+            <footer class="p-6 border-t border-[var(--border-color)]">
+                <button onclick="saveProfile()"
+                    class="w-full py-4 bg-[#7928CA] text-white font-bold rounded-xl shadow-lg shadow-[#7928CA]/30 hover:brightness-110 active:scale-95 transition-all"
+                    data-i18n="save_changes">Salvar Alterações</button>
+            </footer>
+        </div>
+    </div>
+</body>
+
+</html>
